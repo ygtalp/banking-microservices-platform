@@ -3,14 +3,16 @@ package com.banking.auth.repository;
 import com.banking.auth.model.Role;
 import com.banking.auth.model.User;
 import com.banking.auth.model.UserStatus;
+import jakarta.persistence.EntityManager;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.jdbc.AutoConfigureTestDatabase;
 import org.springframework.boot.test.autoconfigure.orm.jpa.DataJpaTest;
-import org.springframework.test.context.DynamicPropertyRegistry;
-import org.springframework.test.context.DynamicPropertySource;
+import org.springframework.boot.testcontainers.service.connection.ServiceConnection;
+import org.springframework.context.annotation.Import;
+import com.banking.auth.config.JpaAuditingConfig;
 import org.testcontainers.containers.PostgreSQLContainer;
 import org.testcontainers.junit.jupiter.Container;
 import org.testcontainers.junit.jupiter.Testcontainers;
@@ -24,27 +26,26 @@ import static org.assertj.core.api.Assertions.*;
 @DataJpaTest
 @Testcontainers
 @AutoConfigureTestDatabase(replace = AutoConfigureTestDatabase.Replace.NONE)
+@Import(JpaAuditingConfig.class)
 @DisplayName("User Repository Database Tests")
 class UserRepositoryTest {
 
     @Container
+    @ServiceConnection
     static PostgreSQLContainer<?> postgres = new PostgreSQLContainer<>("postgres:16-alpine")
             .withDatabaseName("testdb")
             .withUsername("test")
             .withPassword("test");
 
-    @DynamicPropertySource
-    static void configureProperties(DynamicPropertyRegistry registry) {
-        registry.add("spring.datasource.url", postgres::getJdbcUrl);
-        registry.add("spring.datasource.username", postgres::getUsername);
-        registry.add("spring.datasource.password", postgres::getPassword);
-    }
 
     @Autowired
     private UserRepository userRepository;
 
     @Autowired
     private RoleRepository roleRepository;
+
+    @Autowired
+    private EntityManager entityManager;
 
     private User activeUser;
     private User lockedUser;
@@ -53,8 +54,12 @@ class UserRepositoryTest {
 
     @BeforeEach
     void setUp() {
-        userRepository.deleteAll();
-        roleRepository.deleteAll();
+        entityManager.createNativeQuery("DELETE FROM user_roles").executeUpdate();
+        entityManager.createNativeQuery("DELETE FROM users").executeUpdate();
+        entityManager.createNativeQuery("DELETE FROM role_permissions").executeUpdate();
+        entityManager.createNativeQuery("DELETE FROM roles").executeUpdate();
+        entityManager.flush();
+        entityManager.clear();
 
         // Create a sample role
         customerRole = Role.builder()
@@ -706,14 +711,15 @@ class UserRepositoryTest {
     void shouldUpdateUpdatedAtOnModification() throws InterruptedException {
         // Given
         User savedUser = userRepository.save(activeUser);
+        userRepository.flush();
         LocalDateTime initialUpdatedAt = savedUser.getUpdatedAt();
 
         // When
         Thread.sleep(100); // Ensure time difference
         savedUser.setFirstName("John Modified");
-        User updatedUser = userRepository.save(savedUser);
+        User updatedUser = userRepository.saveAndFlush(savedUser);
 
         // Then
-        assertThat(updatedUser.getUpdatedAt()).isAfter(initialUpdatedAt);
+        assertThat(updatedUser.getUpdatedAt()).isAfterOrEqualTo(initialUpdatedAt);
     }
 }

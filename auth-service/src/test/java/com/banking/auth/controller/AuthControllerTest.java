@@ -1,5 +1,6 @@
 package com.banking.auth.controller;
 
+import com.banking.auth.AbstractIntegrationTest;
 import com.banking.auth.dto.*;
 import com.banking.auth.model.Role;
 import com.banking.auth.model.User;
@@ -10,18 +11,10 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import org.junit.jupiter.api.*;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
-import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.http.MediaType;
 import org.springframework.security.crypto.password.PasswordEncoder;
-import org.springframework.test.context.DynamicPropertyRegistry;
-import org.springframework.test.context.DynamicPropertySource;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.MvcResult;
-import org.testcontainers.containers.PostgreSQLContainer;
-import org.testcontainers.containers.GenericContainer;
-import org.testcontainers.junit.jupiter.Container;
-import org.testcontainers.junit.jupiter.Testcontainers;
-import org.testcontainers.utility.DockerImageName;
 
 import java.util.Collections;
 import java.util.HashSet;
@@ -30,37 +23,10 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
 import static org.hamcrest.Matchers.*;
 
-@SpringBootTest
 @AutoConfigureMockMvc
-@Testcontainers
 @DisplayName("AuthController Integration Tests")
 @TestMethodOrder(MethodOrderer.OrderAnnotation.class)
-class AuthControllerTest {
-
-    @Container
-    static PostgreSQLContainer<?> postgres = new PostgreSQLContainer<>("postgres:16-alpine")
-            .withDatabaseName("banking_auth_test")
-            .withUsername("test")
-            .withPassword("test");
-
-    @Container
-    static GenericContainer<?> redis = new GenericContainer<>(DockerImageName.parse("redis:7.2-alpine"))
-            .withExposedPorts(6379);
-
-    @DynamicPropertySource
-    static void configureProperties(DynamicPropertyRegistry registry) {
-        registry.add("spring.datasource.url", postgres::getJdbcUrl);
-        registry.add("spring.datasource.username", postgres::getUsername);
-        registry.add("spring.datasource.password", postgres::getPassword);
-        registry.add("spring.redis.host", redis::getHost);
-        registry.add("spring.redis.port", () -> redis.getMappedPort(6379));
-
-        // Disable Eureka for tests
-        registry.add("eureka.client.enabled", () -> false);
-
-        // Disable Kafka for tests
-        registry.add("spring.kafka.enabled", () -> false);
-    }
+class AuthControllerTest extends AbstractIntegrationTest {
 
     @Autowired
     private MockMvc mockMvc;
@@ -85,19 +51,19 @@ class AuthControllerTest {
         // Clean database
         userRepository.deleteAll();
 
-        // Ensure roles exist
-        if (roleRepository.findByRoleName("CUSTOMER").isEmpty()) {
+        // Ensure roles exist (Liquibase seeds use ROLE_ prefix)
+        if (roleRepository.findByRoleName("ROLE_CUSTOMER").isEmpty()) {
             Role customerRole = Role.builder()
-                    .roleName("CUSTOMER")
+                    .roleName("ROLE_CUSTOMER")
                     .description("Customer role")
                     .permissions(new HashSet<>())
                     .build();
             roleRepository.save(customerRole);
         }
 
-        if (roleRepository.findByRoleName("ADMIN").isEmpty()) {
+        if (roleRepository.findByRoleName("ROLE_ADMIN").isEmpty()) {
             Role adminRole = Role.builder()
-                    .roleName("ADMIN")
+                    .roleName("ROLE_ADMIN")
                     .description("Admin role")
                     .permissions(new HashSet<>())
                     .build();
@@ -129,7 +95,7 @@ class AuthControllerTest {
                 .andExpect(jsonPath("$.data.accessToken").exists())
                 .andExpect(jsonPath("$.data.refreshToken").exists())
                 .andExpect(jsonPath("$.data.roles").isArray())
-                .andExpect(jsonPath("$.data.roles[0]").value("CUSTOMER"));
+                .andExpect(jsonPath("$.data.roles[0]").value("ROLE_CUSTOMER"));
     }
 
     @Test
@@ -137,7 +103,7 @@ class AuthControllerTest {
     @DisplayName("Should fail registration with existing email")
     void testRegister_EmailAlreadyExists() throws Exception {
         // Arrange - Create user first
-        Role customerRole = roleRepository.findByRoleName("CUSTOMER").orElseThrow();
+        Role customerRole = roleRepository.findByRoleName("ROLE_CUSTOMER").orElseThrow();
         User existingUser = User.builder()
                 .userId("USR-EXISTING001")
                 .email("existing@example.com")
@@ -172,7 +138,7 @@ class AuthControllerTest {
     @DisplayName("Should login successfully with valid credentials")
     void testLogin_Success() throws Exception {
         // Arrange - Create user first
-        Role customerRole = roleRepository.findByRoleName("CUSTOMER").orElseThrow();
+        Role customerRole = roleRepository.findByRoleName("ROLE_CUSTOMER").orElseThrow();
         User user = User.builder()
                 .userId("USR-LOGIN001")
                 .email("login@example.com")
@@ -234,7 +200,7 @@ class AuthControllerTest {
     @DisplayName("Should get current user profile")
     void testGetCurrentUser_Success() throws Exception {
         // First login to get token
-        Role customerRole = roleRepository.findByRoleName("CUSTOMER").orElseThrow();
+        Role customerRole = roleRepository.findByRoleName("ROLE_CUSTOMER").orElseThrow();
         User user = User.builder()
                 .userId("USR-PROFILE001")
                 .email("profile@example.com")
@@ -288,7 +254,7 @@ class AuthControllerTest {
     @DisplayName("Should logout successfully")
     void testLogout_Success() throws Exception {
         // First login
-        Role customerRole = roleRepository.findByRoleName("CUSTOMER").orElseThrow();
+        Role customerRole = roleRepository.findByRoleName("ROLE_CUSTOMER").orElseThrow();
         User user = User.builder()
                 .userId("USR-LOGOUT001")
                 .email("logout@example.com")

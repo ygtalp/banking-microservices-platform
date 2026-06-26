@@ -1,0 +1,24 @@
+spring:
+  jpa:
+    hibernate:
+      ddl-auto: none
+    show-sql: false
+  liquibase:
+    change-log: classpath:db/changelog/db.changelog-master.xml
+    enabled: true
+  kafka:
+    bootstrap-servers: localhost:9092
+  data:
+    redis:
+      host: localhost
+      port: 6379
+
+eureka:
+  client:
+    enabled: false
+
+jwt:
+  secret: test-jwt-secret-key-for-unit-testing-only-do-not-use-in-production-1234567890
+  access-token-expiration: 900000
+  refresh-token-expiration: 604800000
+  issuer: banking-platform-test

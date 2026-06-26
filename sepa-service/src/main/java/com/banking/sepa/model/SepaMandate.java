@@ -128,7 +128,7 @@ public class SepaMandate implements Serializable {
     @Column(name = "failed_collections", nullable = false)
     private Long failedCollections = 0L;
 
-    @Column(name =="total_amount_collected", precision = 19, scale = 2)
+    @Column(name = "total_amount_collected", precision = 19, scale = 2)
     private java.math.BigDecimal totalAmountCollected = java.math.BigDecimal.ZERO;
 
     // Audit

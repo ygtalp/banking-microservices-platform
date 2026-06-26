@@ -3,7 +3,7 @@ package com.banking.sepa.service;
 import com.banking.sepa.client.FraudDetectionClient;
 import com.banking.sepa.model.SepaTransfer;
 import com.banking.sepa.model.SepaTransfer.SepaTransferStatus;
-import com.banking.sepa.model.SepaTransfer.TransferType;
+import com.banking.sepa.model.SepaTransfer.SepaTransferType;
 import com.banking.sepa.repository.SepaTransferRepository;
 import com.banking.sepa.saga.SepaTransferOrchestrator;
 import lombok.RequiredArgsConstructor;
@@ -82,7 +82,7 @@ public class SepaTransferService {
         }
 
         // SCT Inst specific validations
-        if (transfer.getTransferType() == TransferType.SCT_INST) {
+        if (transfer.getTransferType() == SepaTransferType.SCT_INST) {
             validateSctInstRequirements(transfer);
         }
 

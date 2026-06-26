@@ -1,5 +1,6 @@
 package com.banking.aml.service;
 
+import com.banking.aml.model.AlertType;
 import com.banking.aml.model.AmlAlert;
 import com.banking.aml.model.AmlCase;
 import com.banking.aml.model.RegulatoryReport;
@@ -307,8 +308,8 @@ public class RegulatoryReportingService {
     /**
      * Helper: Map alert type to suspicion category
      */
-    private RegulatoryReport.SuspicionCategory mapAlertTypeToSuspicionCategory(String alertType) {
-        return switch (alertType.toUpperCase()) {
+    private RegulatoryReport.SuspicionCategory mapAlertTypeToSuspicionCategory(AlertType alertType) {
+        return switch (alertType.name().toUpperCase()) {
             case "TRANSACTION_MONITORING" -> RegulatoryReport.SuspicionCategory.UNUSUAL_TRANSACTION;
             case "SANCTION_SCREENING" -> RegulatoryReport.SuspicionCategory.SANCTIONS_EVASION;
             case "STRUCTURING" -> RegulatoryReport.SuspicionCategory.STRUCTURING;

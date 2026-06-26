@@ -39,10 +39,10 @@ public class SepaMandateService {
         log.info("Creating new SEPA mandate for debtor: {}", mandate.getDebtorIban());
 
         // Validate IBAN
-        if (!ibanValidationService.validateIban(mandate.getDebtorIban())) {
+        if (!ibanValidationService.isValidIban(mandate.getDebtorIban())) {
             throw new IllegalArgumentException("Invalid debtor IBAN: " + mandate.getDebtorIban());
         }
-        if (!ibanValidationService.validateIban(mandate.getCreditorIban())) {
+        if (!ibanValidationService.isValidIban(mandate.getCreditorIban())) {
             throw new IllegalArgumentException("Invalid creditor IBAN: " + mandate.getCreditorIban());
         }
 
@@ -220,7 +220,7 @@ public class SepaMandateService {
      */
     @Cacheable(value = "mandates", key = "'debtor_' + #debtorIban")
     public List<SepaMandate> getActiveMandatesForDebtor(String debtorIban) {
-        return mandateRepository.findByDebtorIbanAndStatus(debtorIban, SepaMandate.MandateStatus.ACTIVE);
+        return mandateRepository.findByDebtorIbanAndStatusOrderByCreatedAtDesc(debtorIban, SepaMandate.MandateStatus.ACTIVE);
     }
 
     /**
@@ -231,7 +231,7 @@ public class SepaMandateService {
      */
     @Cacheable(value = "mandates", key = "'creditor_' + #creditorId")
     public List<SepaMandate> getActiveMandatesForCreditor(String creditorId) {
-        return mandateRepository.findByCreditorIdAndStatus(creditorId, SepaMandate.MandateStatus.ACTIVE);
+        return mandateRepository.findByCreditorIdAndStatusOrderByCreatedAtDesc(creditorId, SepaMandate.MandateStatus.ACTIVE);
     }
 
     /**
@@ -241,8 +241,9 @@ public class SepaMandateService {
      * @return List of expiring mandates
      */
     public List<SepaMandate> getExpiringSoonMandates(int days) {
-        LocalDate cutoffDate = LocalDate.now().plusDays(days);
-        return mandateRepository.findExpiringSoon(cutoffDate);
+        LocalDate startDate = LocalDate.now();
+        LocalDate endDate = LocalDate.now().plusDays(days);
+        return mandateRepository.findMandatesExpiringSoon(startDate, endDate);
     }
 
     /**

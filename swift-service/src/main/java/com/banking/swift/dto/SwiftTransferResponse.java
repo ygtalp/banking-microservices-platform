@@ -23,6 +23,8 @@ public class SwiftTransferResponse {
     private Long id;
     private String transactionReference;
     private String messageType;
+    private String internalAccountId;
+    private String mt103Message;
     
     // Value & Amount
     private LocalDate valueDate;

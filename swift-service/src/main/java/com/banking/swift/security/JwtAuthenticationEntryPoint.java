@@ -39,8 +39,8 @@ public class JwtAuthenticationEntryPoint implements AuthenticationEntryPoint {
 
         Map<String, Object> errorResponse = new HashMap<>();
         errorResponse.put("success", false);
-        errorResponse.put("message", "Unauthorized: Authentication required");
-        errorResponse.put("error", authException.getMessage());
+        errorResponse.put("message", authException.getMessage());
+        errorResponse.put("error", "Unauthorized");
         errorResponse.put("path", request.getRequestURI());
         errorResponse.put("timestamp", LocalDateTime.now().toString());
 

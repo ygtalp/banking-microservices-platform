@@ -38,7 +38,8 @@ public class SepaTransferCompletedConsumer {
                         debtorAccountNumber,
                         sepaReference,
                         amount,
-                        currency
+                        currency,
+                        java.time.LocalDateTime.now()
                 );
                 log.info("Monitored SEPA transfer: {} for account: {}",
                         sepaReference, debtorAccountNumber);

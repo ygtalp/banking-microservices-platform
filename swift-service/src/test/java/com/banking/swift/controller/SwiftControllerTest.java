@@ -62,13 +62,19 @@ class SwiftControllerTest {
     @MockBean
     private KafkaTemplate<String, Object> kafkaTemplate;
 
+    @MockBean
+    private com.banking.swift.security.JwtTokenProvider jwtTokenProvider;
+
+    @MockBean
+    private com.banking.swift.service.TokenBlacklistService tokenBlacklistService;
+
     private CreateSwiftTransferRequest validRequest;
     private SwiftTransfer sampleTransfer;
 
     @BeforeEach
     void setUp() {
         validRequest = CreateSwiftTransferRequest.builder()
-                .valueDate(LocalDate.of(2026, 1, 15))
+                .valueDate(LocalDate.now().plusDays(5))
                 .currency("USD")
                 .amount(new BigDecimal("10000.00"))
                 .orderingCustomerName("John Doe")
@@ -87,7 +93,7 @@ class SwiftControllerTest {
                 .id(1L)
                 .transactionReference("SWFT1A2B3C4D5E6F")
                 .internalAccountId("ACC123456")
-                .valueDate(LocalDate.of(2026, 1, 15))
+                .valueDate(LocalDate.now().plusDays(5))
                 .currency("USD")
                 .amount(new BigDecimal("10000.00"))
                 .orderingCustomerName("John Doe")
@@ -178,7 +184,7 @@ class SwiftControllerTest {
         // Given
         String reference = "SWFT1A2B3C4D5E6F";
         when(swiftTransferService.getTransferByReference(reference))
-                .thenThrow(new RuntimeException("Transfer not found: " + reference));
+                .thenThrow(new com.banking.swift.exception.SwiftTransferNotFoundException("Transfer not found: " + reference));
 
         // When & Then
         mockMvc.perform(get("/swift/transfers/{reference}", reference)
@@ -210,8 +216,8 @@ class SwiftControllerTest {
     void shouldGetTransfersByStatusWithPagination() throws Exception {
         // Given
         SwiftTransferStatus status = SwiftTransferStatus.PENDING;
-        Page<SwiftTransfer> page = new PageImpl<>(Arrays.asList(sampleTransfer));
-        when(swiftTransferService.getTransfersByStatus(eq(status), any(PageRequest.class)))
+        Page<SwiftTransfer> page = new PageImpl<>(Arrays.asList(sampleTransfer), PageRequest.of(0, 10), 1);
+        when(swiftTransferService.getTransfersByStatus(eq(status), any(org.springframework.data.domain.Pageable.class)))
                 .thenReturn(page);
 
         // When & Then
@@ -403,6 +409,8 @@ class SwiftControllerTest {
     @DisplayName("Should validate date format in request")
     void shouldValidateDateFormatInRequest() throws Exception {
         // Given - Valid request with proper date
+        when(swiftTransferService.createSwiftTransfer(any(SwiftTransfer.class)))
+                .thenReturn(sampleTransfer);
         String jsonRequest = objectMapper.writeValueAsString(validRequest);
 
         // When & Then

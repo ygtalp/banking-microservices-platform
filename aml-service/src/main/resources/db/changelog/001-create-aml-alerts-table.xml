@@ -20,6 +20,7 @@
                 <constraints nullable="false"/>
             </column>
             <column name="customer_id" type="VARCHAR(50)"/>
+            <column name="customer_name" type="VARCHAR(200)"/>
             <column name="transfer_reference" type="VARCHAR(50)"/>
             <column name="amount" type="DECIMAL(19,2)"/>
             <column name="currency" type="VARCHAR(3)"/>

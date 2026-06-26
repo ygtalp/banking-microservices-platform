@@ -63,7 +63,7 @@ public class CustomerServiceImpl implements CustomerService {
         Customer savedCustomer = customerRepository.save(customer);
 
         // Record history
-        recordHistory(savedCustomer, "CREATE", null, CustomerStatus.PENDING_VERIFICATION,
+        recordHistory(savedCustomer, "REGISTER", null, CustomerStatus.PENDING_VERIFICATION,
                 "Customer registered", "SYSTEM");
 
         // Publish event

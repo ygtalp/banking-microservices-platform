@@ -71,7 +71,7 @@ public class EpcComplianceService {
         List<String> violations = new ArrayList<>();
 
         // Validate amount limits
-        if (transfer.getTransferType() == SepaTransfer.TransferType.SCT_INST) {
+        if (transfer.getTransferType() == SepaTransfer.SepaTransferType.SCT_INST) {
             validateSctInstAmount(transfer.getAmount(), violations);
         } else {
             validateSctAmount(transfer.getAmount(), violations);
@@ -108,7 +108,7 @@ public class EpcComplianceService {
         }
 
         // SCT Inst specific validations
-        if (transfer.getTransferType() == SepaTransfer.TransferType.SCT_INST) {
+        if (transfer.getTransferType() == SepaTransfer.SepaTransferType.SCT_INST) {
             validateSctInstSpecific(transfer, violations);
         }
 

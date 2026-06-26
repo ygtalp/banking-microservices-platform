@@ -53,6 +53,15 @@ class StatementControllerTest {
     @MockBean
     private com.banking.statement.repository.StatementRepository statementRepository;
 
+    @MockBean
+    private com.banking.statement.security.JwtTokenProvider jwtTokenProvider;
+
+    @MockBean
+    private com.banking.statement.service.TokenBlacklistService tokenBlacklistService;
+
+    @MockBean
+    private com.banking.statement.security.JwtAuthenticationEntryPoint jwtAuthenticationEntryPoint;
+
     private StatementGenerationRequest monthlyRequest;
     private StatementResponse sampleResponse;
 

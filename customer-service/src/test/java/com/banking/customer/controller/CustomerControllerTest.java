@@ -33,7 +33,11 @@ import static org.mockito.Mockito.*;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
 
-@WebMvcTest(CustomerController.class)
+@WebMvcTest(controllers = CustomerController.class,
+        excludeAutoConfiguration = {
+                org.springframework.boot.autoconfigure.security.servlet.SecurityAutoConfiguration.class,
+                org.springframework.boot.autoconfigure.security.servlet.SecurityFilterAutoConfiguration.class
+        })
 @DisplayName("CustomerController Unit Tests")
 class CustomerControllerTest {
 
@@ -48,6 +52,15 @@ class CustomerControllerTest {
 
     @MockBean
     private AccountServiceClient accountServiceClient;
+
+    @MockBean
+    private com.banking.customer.security.JwtTokenProvider jwtTokenProvider;
+
+    @MockBean
+    private com.banking.customer.service.TokenBlacklistService tokenBlacklistService;
+
+    @MockBean
+    private com.banking.customer.security.JwtAuthenticationEntryPoint jwtAuthenticationEntryPoint;
 
     private RegisterCustomerRequest registerRequest;
     private CustomerResponse customerResponse;

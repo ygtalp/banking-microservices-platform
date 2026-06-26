@@ -1,6 +1,7 @@
 package com.banking.aml.service;
 
 import com.banking.aml.event.AmlCaseEscalatedEvent;
+import com.banking.aml.model.AlertType;
 import com.banking.aml.model.AmlAlert;
 import com.banking.aml.model.AmlCase;
 import com.banking.aml.repository.AmlAlertRepository;
@@ -307,8 +308,8 @@ public class AmlCaseService {
     /**
      * Helper: Map alert type to case type
      */
-    private AmlCase.CaseType mapAlertTypeToCaseType(String alertType) {
-        return switch (alertType.toUpperCase()) {
+    private AmlCase.CaseType mapAlertTypeToCaseType(AlertType alertType) {
+        return switch (alertType.name().toUpperCase()) {
             case "TRANSACTION_MONITORING" -> AmlCase.CaseType.TRANSACTION_MONITORING;
             case "SANCTION_SCREENING" -> AmlCase.CaseType.SANCTION_SCREENING;
             case "STRUCTURING" -> AmlCase.CaseType.STRUCTURING;

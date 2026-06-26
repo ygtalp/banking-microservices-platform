@@ -81,8 +81,8 @@ public class KycDocument {
      * Verify the document
      */
     public void verify(String verifiedBy) {
-        if (this.status == DocumentStatus.VERIFIED) {
-            throw new IllegalStateException("Document is already verified");
+        if (this.status != DocumentStatus.PENDING) {
+            throw new IllegalStateException("Document must be in PENDING status to verify, current status: " + this.status);
         }
         this.status = DocumentStatus.VERIFIED;
         this.verifiedAt = LocalDateTime.now();

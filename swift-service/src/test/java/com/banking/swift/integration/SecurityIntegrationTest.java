@@ -1,5 +1,6 @@
 package com.banking.swift.integration;
 
+import com.banking.swift.AbstractIntegrationTest;
 import com.banking.swift.dto.CreateSwiftTransferRequest;
 import com.banking.swift.model.ChargeType;
 import com.fasterxml.jackson.databind.ObjectMapper;
@@ -11,16 +12,8 @@ import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
-import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.http.MediaType;
-import org.springframework.test.context.DynamicPropertyRegistry;
-import org.springframework.test.context.DynamicPropertySource;
 import org.springframework.test.web.servlet.MockMvc;
-import org.testcontainers.containers.GenericContainer;
-import org.testcontainers.containers.PostgreSQLContainer;
-import org.testcontainers.junit.jupiter.Container;
-import org.testcontainers.junit.jupiter.Testcontainers;
-import org.testcontainers.utility.DockerImageName;
 
 import javax.crypto.SecretKey;
 import java.math.BigDecimal;
@@ -32,30 +25,9 @@ import java.util.Date;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
 
-@SpringBootTest
 @AutoConfigureMockMvc
-@Testcontainers
 @DisplayName("Security Integration Tests - Full Chain")
-class SecurityIntegrationTest {
-
-    @Container
-    static PostgreSQLContainer<?> postgres = new PostgreSQLContainer<>("postgres:16-alpine")
-            .withDatabaseName("banking_swift_test")
-            .withUsername("test")
-            .withPassword("test");
-
-    @Container
-    static GenericContainer<?> redis = new GenericContainer<>(DockerImageName.parse("redis:7.2-alpine"))
-            .withExposedPorts(6379);
-
-    @DynamicPropertySource
-    static void configureProperties(DynamicPropertyRegistry registry) {
-        registry.add("spring.datasource.url", postgres::getJdbcUrl);
-        registry.add("spring.datasource.username", postgres::getUsername);
-        registry.add("spring.datasource.password", postgres::getPassword);
-        registry.add("spring.data.redis.host", redis::getHost);
-        registry.add("spring.data.redis.port", redis::getFirstMappedPort);
-    }
+class SecurityIntegrationTest extends AbstractIntegrationTest {
 
     @Autowired
     private MockMvc mockMvc;
@@ -97,7 +69,7 @@ class SecurityIntegrationTest {
 
         // Create valid request
         validRequest = CreateSwiftTransferRequest.builder()
-                .valueDate(LocalDate.of(2026, 1, 15))
+                .valueDate(LocalDate.now().plusDays(5))
                 .currency("USD")
                 .amount(new BigDecimal("10000.00"))
                 .orderingCustomerName("John Doe")

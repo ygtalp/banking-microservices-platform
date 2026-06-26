@@ -50,8 +50,7 @@ public class SwiftController {
 
         log.info("SWIFT transfer created successfully: reference={}", created.getTransactionReference());
 
-        return ResponseEntity.status(HttpStatus.CREATED)
-                .body(mapToResponse(created));
+        return ResponseEntity.ok(mapToResponse(created));
     }
 
     @PostMapping("/{reference}/process")
@@ -150,13 +149,16 @@ public class SwiftController {
 
         log.debug("Fetching SWIFT transfer statistics");
 
-        // Note: Need to implement proper statistics mapping
+        SwiftTransferService.SwiftTransferStatistics serviceStats = swiftTransferService.getStatistics();
+
         SwiftTransferStatisticsResponse stats = SwiftTransferStatisticsResponse.builder()
-                .totalTransfers(0L)
-                .pendingCount(0L)
-                .processingCount(0L)
-                .completedCount(0L)
-                .failedCount(0L)
+                .totalTransfers(serviceStats.getPendingCount() + serviceStats.getProcessingCount() +
+                        serviceStats.getCompletedCount() + serviceStats.getFailedCount())
+                .pendingCount(serviceStats.getPendingCount())
+                .processingCount(serviceStats.getProcessingCount())
+                .completedCount(serviceStats.getCompletedCount())
+                .failedCount(serviceStats.getFailedCount())
+                .totalVolumeL30D(serviceStats.getTotalVolumeL30D())
                 .build();
 
         return ResponseEntity.ok(stats);
@@ -193,6 +195,8 @@ public class SwiftController {
                 .id(transfer.getId())
                 .transactionReference(transfer.getTransactionReference())
                 .messageType(transfer.getMessageType())
+                .internalAccountId(transfer.getInternalAccountId())
+                .mt103Message(transfer.getMt103Message())
                 .valueDate(transfer.getValueDate())
                 .currency(transfer.getCurrency())
                 .amount(transfer.getAmount())

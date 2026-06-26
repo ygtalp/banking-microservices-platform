@@ -85,9 +85,9 @@ public interface GpiTrackingInfoRepository extends JpaRepository<GpiTrackingInfo
     /**
      * Get average processing time for completed payments (in seconds)
      */
-    @Query("SELECT AVG(EXTRACT(EPOCH FROM (g.completedAt - g.initiatedAt))) " +
-           "FROM GpiTrackingInfo g WHERE g.currentStatus = 'ACCC' " +
-           "AND g.completedAt IS NOT NULL")
+    @Query(value = "SELECT AVG(EXTRACT(EPOCH FROM (g.completed_at - g.initiated_at))) " +
+           "FROM gpi_tracking_info g WHERE g.current_status = 'ACCC' " +
+           "AND g.completed_at IS NOT NULL", nativeQuery = true)
     Double getAverageProcessingTimeSeconds();
 
     /**

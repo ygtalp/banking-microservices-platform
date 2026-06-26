@@ -25,6 +25,7 @@ public class SwiftTransferStatisticsResponse {
     private Long rejectedCount;
     
     // Amount statistics (30-day rolling window)
+    private BigDecimal totalVolumeL30D;
     private BigDecimal totalVolume30Days;
     private BigDecimal averageAmount;
     private BigDecimal largestTransfer;

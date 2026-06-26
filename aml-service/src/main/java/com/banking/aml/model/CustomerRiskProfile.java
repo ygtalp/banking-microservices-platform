@@ -160,7 +160,7 @@ public class CustomerRiskProfile implements Serializable {
     /**
      * Calculate risk score based on multiple factors
      */
-    private void calculateRiskScore() {
+    public void calculateRiskScore() {
         int score = 0;
 
         // Base score from alert ratio

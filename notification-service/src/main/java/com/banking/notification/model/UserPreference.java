@@ -56,19 +56,19 @@ public class UserPreference {
 
     @Column(name = "account_notifications", nullable = false)
     @Builder.Default
-    private Boolean accountNotifications = true;
+    private Boolean accountNotificationsEnabled = true;
 
     @Column(name = "transfer_notifications", nullable = false)
     @Builder.Default
-    private Boolean transferNotifications = true;
+    private Boolean transferNotificationsEnabled = true;
 
     @Column(name = "security_notifications", nullable = false)
     @Builder.Default
-    private Boolean securityNotifications = true;
+    private Boolean securityNotificationsEnabled = true;
 
     @Column(name = "marketing_notifications", nullable = false)
     @Builder.Default
-    private Boolean marketingNotifications = false;
+    private Boolean marketingNotificationsEnabled = false;
 
     @Column(name = "language", length = 10)
     @Builder.Default
@@ -107,11 +107,11 @@ public class UserPreference {
 
     public boolean isNotificationTypeEnabled(String notificationType) {
         return switch (notificationType.toLowerCase()) {
-            case "account" -> accountNotifications;
-            case "transfer" -> transferNotifications;
-            case "security" -> securityNotifications;
-            case "marketing" -> marketingNotifications;
-            default -> false;
+            case "account" -> accountNotificationsEnabled;
+            case "transfer" -> transferNotificationsEnabled;
+            case "security" -> securityNotificationsEnabled;
+            case "marketing" -> marketingNotificationsEnabled;
+            default -> true;
         };
     }
 

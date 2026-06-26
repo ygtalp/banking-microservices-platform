@@ -61,7 +61,7 @@ public class RiskScore implements Serializable {
 
     @PrePersist
     @PreUpdate
-    protected void onUpdate() {
+    public void onUpdate() {
         updatedAt = LocalDateTime.now();
         // Update risk level based on current score
         if (currentScore >= 76) {

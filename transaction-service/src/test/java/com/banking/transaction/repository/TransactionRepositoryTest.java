@@ -13,8 +13,9 @@ import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
-import org.springframework.test.context.DynamicPropertyRegistry;
-import org.springframework.test.context.DynamicPropertySource;
+import org.springframework.boot.testcontainers.service.connection.ServiceConnection;
+import org.springframework.context.annotation.Import;
+import com.banking.transaction.config.JpaAuditingConfig;
 import org.testcontainers.containers.PostgreSQLContainer;
 import org.testcontainers.junit.jupiter.Container;
 import org.testcontainers.junit.jupiter.Testcontainers;
@@ -29,21 +30,17 @@ import static org.junit.jupiter.api.Assertions.*;
 @DataJpaTest
 @Testcontainers
 @AutoConfigureTestDatabase(replace = AutoConfigureTestDatabase.Replace.NONE)
+@Import(JpaAuditingConfig.class)
 @DisplayName("TransactionRepository Database Tests")
 class TransactionRepositoryTest {
 
     @Container
+    @ServiceConnection
     static PostgreSQLContainer<?> postgres = new PostgreSQLContainer<>("postgres:16-alpine")
             .withDatabaseName("transaction_test_db")
             .withUsername("test")
             .withPassword("test");
 
-    @DynamicPropertySource
-    static void configureProperties(DynamicPropertyRegistry registry) {
-        registry.add("spring.datasource.url", postgres::getJdbcUrl);
-        registry.add("spring.datasource.username", postgres::getUsername);
-        registry.add("spring.datasource.password", postgres::getPassword);
-    }
 
     @Autowired
     private TransactionRepository transactionRepository;
@@ -528,12 +525,14 @@ class TransactionRepositoryTest {
     private void createAndSaveTransactionWithDate(String accountNumber, LocalDateTime date) {
         Transaction transaction = createTestTransaction(
                 accountNumber, TransactionType.CREDIT, new BigDecimal("100.00"));
+        transaction.setTransactionDate(date);
         transactionRepository.save(transaction);
     }
 
     private void createAndSaveTransactionWithDateAndType(
             String accountNumber, LocalDateTime date, TransactionType type) {
         Transaction transaction = createTestTransaction(accountNumber, type, new BigDecimal("100.00"));
+        transaction.setTransactionDate(date);
         transactionRepository.save(transaction);
     }
 
