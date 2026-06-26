@@ -1,0 +1,122 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+        xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+        xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-4.20.xsd">
+
+    <changeSet id="003-create-gpi-tracking-info-table" author="claude-code">
+        <comment>Create GPI tracking info table for real-time payment tracking</comment>
+
+        <createTable tableName="gpi_tracking_info">
+            <!-- Primary Key -->
+            <column name="id" type="BIGSERIAL">
+                <constraints primaryKey="true" primaryKeyName="pk_gpi_tracking_info"/>
+            </column>
+
+            <!-- UETR -->
+            <column name="uetr" type="VARCHAR(36)">
+                <constraints nullable="false" unique="true" uniqueConstraintName="uk_gpi_tracking_uetr"/>
+            </column>
+
+            <!-- Reference -->
+            <column name="swift_transfer_reference" type="VARCHAR(16)">
+                <constraints nullable="false"/>
+            </column>
+
+            <!-- Status -->
+            <column name="current_status" type="VARCHAR(4)">
+                <constraints nullable="false"/>
+            </column>
+
+            <!-- Amounts -->
+            <column name="original_amount" type="DECIMAL(19,2)">
+                <constraints nullable="false"/>
+            </column>
+
+            <column name="final_amount" type="DECIMAL(19,2)"/>
+
+            <column name="currency" type="VARCHAR(3)">
+                <constraints nullable="false"/>
+            </column>
+
+            <column name="total_charges" type="DECIMAL(19,2)" defaultValueNumeric="0"/>
+
+            <!-- Parties -->
+            <column name="ordering_customer" type="VARCHAR(140)">
+                <constraints nullable="false"/>
+            </column>
+
+            <column name="beneficiary_customer" type="VARCHAR(140)">
+                <constraints nullable="false"/>
+            </column>
+
+            <!-- Banks -->
+            <column name="originating_bank_bic" type="VARCHAR(11)">
+                <constraints nullable="false"/>
+            </column>
+
+            <column name="beneficiary_bank_bic" type="VARCHAR(11)">
+                <constraints nullable="false"/>
+            </column>
+
+            <column name="intermediary_count" type="INTEGER" defaultValueNumeric="0"/>
+
+            <column name="current_bank_bic" type="VARCHAR(11)"/>
+
+            <!-- Timestamps -->
+            <column name="initiated_at" type="TIMESTAMP">
+                <constraints nullable="false"/>
+            </column>
+
+            <column name="expected_completion_at" type="TIMESTAMP"/>
+
+            <column name="completed_at" type="TIMESTAMP"/>
+
+            <column name="last_updated_at" type="TIMESTAMP"/>
+
+            <!-- Settlement -->
+            <column name="settlement_method" type="VARCHAR(4)"/>
+
+            <column name="rejection_reason" type="VARCHAR(500)"/>
+
+            <column name="tracking_notes" type="VARCHAR(1000)"/>
+
+            <!-- Status -->
+            <column name="is_active" type="BOOLEAN" defaultValueBoolean="true"/>
+
+            <!-- Audit -->
+            <column name="created_at" type="TIMESTAMP" defaultValueComputed="CURRENT_TIMESTAMP">
+                <constraints nullable="false"/>
+            </column>
+
+            <column name="updated_at" type="TIMESTAMP"/>
+        </createTable>
+
+        <!-- Indexes -->
+        <createIndex indexName="idx_gpi_tracking_uetr" tableName="gpi_tracking_info">
+            <column name="uetr"/>
+        </createIndex>
+
+        <createIndex indexName="idx_gpi_tracking_transfer_ref" tableName="gpi_tracking_info">
+            <column name="swift_transfer_reference"/>
+        </createIndex>
+
+        <createIndex indexName="idx_gpi_tracking_status" tableName="gpi_tracking_info">
+            <column name="current_status"/>
+        </createIndex>
+
+        <createIndex indexName="idx_gpi_tracking_active" tableName="gpi_tracking_info">
+            <column name="is_active"/>
+        </createIndex>
+
+        <createIndex indexName="idx_gpi_tracking_current_bank" tableName="gpi_tracking_info">
+            <column name="current_bank_bic"/>
+        </createIndex>
+
+        <rollback>
+            <dropTable tableName="gpi_tracking_info"/>
+        </rollback>
+    </changeSet>
+
+</databaseChangeLog>

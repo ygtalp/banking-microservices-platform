@@ -1,0 +1,83 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+        xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+        xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-4.20.xsd">
+
+    <changeSet id="006-create-lau-audit-logs-table" author="claude-code">
+        <comment>Create LAU audit logs table for comprehensive SWIFT operation tracking</comment>
+
+        <createTable tableName="lau_audit_logs">
+            <column name="id" type="BIGSERIAL">
+                <constraints primaryKey="true" primaryKeyName="pk_lau_audit_logs"/>
+            </column>
+
+            <column name="lau_ticket_id" type="VARCHAR(64)">
+                <constraints nullable="false"/>
+            </column>
+
+            <column name="user_id" type="VARCHAR(50)">
+                <constraints nullable="false"/>
+            </column>
+
+            <column name="username" type="VARCHAR(100)">
+                <constraints nullable="false"/>
+            </column>
+
+            <column name="operation_type" type="VARCHAR(50)">
+                <constraints nullable="false"/>
+            </column>
+
+            <column name="swift_reference" type="VARCHAR(16)"/>
+
+            <column name="operation_details" type="TEXT"/>
+
+            <column name="result" type="VARCHAR(20)">
+                <constraints nullable="false"/>
+            </column>
+
+            <column name="error_message" type="VARCHAR(500)"/>
+
+            <column name="client_ip" type="VARCHAR(45)"/>
+
+            <column name="timestamp" type="TIMESTAMP" defaultValueComputed="CURRENT_TIMESTAMP">
+                <constraints nullable="false"/>
+            </column>
+
+            <column name="processing_time_ms" type="BIGINT"/>
+
+            <column name="metadata" type="VARCHAR(1000)"/>
+        </createTable>
+
+        <!-- Indexes -->
+        <createIndex indexName="idx_lau_audit_ticket_id" tableName="lau_audit_logs">
+            <column name="lau_ticket_id"/>
+        </createIndex>
+
+        <createIndex indexName="idx_lau_audit_user_id" tableName="lau_audit_logs">
+            <column name="user_id"/>
+        </createIndex>
+
+        <createIndex indexName="idx_lau_audit_operation" tableName="lau_audit_logs">
+            <column name="operation_type"/>
+        </createIndex>
+
+        <createIndex indexName="idx_lau_audit_timestamp" tableName="lau_audit_logs">
+            <column name="timestamp"/>
+        </createIndex>
+
+        <createIndex indexName="idx_lau_audit_swift_ref" tableName="lau_audit_logs">
+            <column name="swift_reference"/>
+        </createIndex>
+
+        <createIndex indexName="idx_lau_audit_result" tableName="lau_audit_logs">
+            <column name="result"/>
+        </createIndex>
+
+        <rollback>
+            <dropTable tableName="lau_audit_logs"/>
+        </rollback>
+    </changeSet>
+
+</databaseChangeLog>

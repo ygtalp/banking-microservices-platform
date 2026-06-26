@@ -1,0 +1,87 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+        xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+        xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-4.20.xsd">
+
+    <changeSet id="001-create-transfers-table" author="banking-platform">
+        <createTable tableName="transfers">
+            <column name="id" type="BIGINT" autoIncrement="true">
+                <constraints primaryKey="true" nullable="false"/>
+            </column>
+            <column name="transfer_reference" type="VARCHAR(50)">
+                <constraints nullable="false" unique="true"/>
+            </column>
+            <column name="from_account_number" type="VARCHAR(50)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="to_account_number" type="VARCHAR(50)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="amount" type="DECIMAL(19,2)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="currency" type="VARCHAR(3)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="description" type="VARCHAR(500)">
+                <constraints nullable="true"/>
+            </column>
+            <column name="status" type="VARCHAR(20)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="transfer_type" type="VARCHAR(20)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="failure_reason" type="VARCHAR(1000)">
+                <constraints nullable="true"/>
+            </column>
+            <column name="idempotency_key" type="VARCHAR(100)">
+                <constraints nullable="true" unique="true"/>
+            </column>
+            <column name="debit_transaction_id" type="VARCHAR(50)">
+                <constraints nullable="true"/>
+            </column>
+            <column name="credit_transaction_id" type="VARCHAR(50)">
+                <constraints nullable="true"/>
+            </column>
+            <column name="initiated_at" type="TIMESTAMP">
+                <constraints nullable="true"/>
+            </column>
+            <column name="completed_at" type="TIMESTAMP">
+                <constraints nullable="true"/>
+            </column>
+            <column name="version" type="BIGINT" defaultValue="0">
+                <constraints nullable="true"/>
+            </column>
+            <column name="created_at" type="TIMESTAMP">
+                <constraints nullable="false"/>
+            </column>
+            <column name="updated_at" type="TIMESTAMP">
+                <constraints nullable="true"/>
+            </column>
+        </createTable>
+
+        <createIndex indexName="idx_transfer_reference" tableName="transfers">
+            <column name="transfer_reference"/>
+        </createIndex>
+
+        <createIndex indexName="idx_from_account" tableName="transfers">
+            <column name="from_account_number"/>
+        </createIndex>
+
+        <createIndex indexName="idx_to_account" tableName="transfers">
+            <column name="to_account_number"/>
+        </createIndex>
+
+        <createIndex indexName="idx_status" tableName="transfers">
+            <column name="status"/>
+        </createIndex>
+
+        <createIndex indexName="idx_created_at" tableName="transfers">
+            <column name="created_at"/>
+        </createIndex>
+    </changeSet>
+
+</databaseChangeLog>

@@ -1,0 +1,146 @@
+global:
+  scrape_interval: 15s
+  evaluation_interval: 15s
+  external_labels:
+    monitor: 'banking-platform'
+
+scrape_configs:
+  # Prometheus itself
+  - job_name: 'prometheus'
+    static_configs:
+      - targets: ['localhost:9090']
+
+  # Account Service
+  - job_name: 'account-service'
+    metrics_path: '/actuator/prometheus'
+    static_configs:
+      - targets: ['account-service:8081']
+        labels:
+          application: 'account-service'
+          service: 'banking'
+
+  # Transfer Service
+  - job_name: 'transfer-service'
+    metrics_path: '/actuator/prometheus'
+    static_configs:
+      - targets: ['transfer-service:8082']
+        labels:
+          application: 'transfer-service'
+          service: 'banking'
+
+  # Customer Service
+  - job_name: 'customer-service'
+    metrics_path: '/actuator/prometheus'
+    static_configs:
+      - targets: ['customer-service:8083']
+        labels:
+          application: 'customer-service'
+          service: 'banking'
+
+  # Auth Service
+  - job_name: 'auth-service'
+    metrics_path: '/actuator/prometheus'
+    static_configs:
+      - targets: ['auth-service:8084']
+        labels:
+          application: 'auth-service'
+          service: 'banking'
+
+  # Notification Service
+  - job_name: 'notification-service'
+    metrics_path: '/actuator/prometheus'
+    static_configs:
+      - targets: ['notification-service:8085']
+        labels:
+          application: 'notification-service'
+          service: 'banking'
+
+  # Transaction Service
+  - job_name: 'transaction-service'
+    metrics_path: '/actuator/prometheus'
+    static_configs:
+      - targets: ['transaction-service:8086']
+        labels:
+          application: 'transaction-service'
+          service: 'banking'
+
+  # Fraud Detection Service
+  - job_name: 'fraud-detection-service'
+    metrics_path: '/actuator/prometheus'
+    static_configs:
+      - targets: ['fraud-detection-service:8087']
+        labels:
+          application: 'fraud-detection-service'
+          service: 'banking'
+
+  # Loan Service
+  - job_name: 'loan-service'
+    metrics_path: '/actuator/prometheus'
+    static_configs:
+      - targets: ['loan-service:8088']
+        labels:
+          application: 'loan-service'
+          service: 'banking'
+
+  # Card Service
+  - job_name: 'card-service'
+    metrics_path: '/actuator/prometheus'
+    static_configs:
+      - targets: ['card-service:8089']
+        labels:
+          application: 'card-service'
+          service: 'banking'
+
+  # Statement Service
+  - job_name: 'statement-service'
+    metrics_path: '/actuator/prometheus'
+    static_configs:
+      - targets: ['statement-service:8091']
+        labels:
+          application: 'statement-service'
+          service: 'banking'
+
+  # SWIFT Service
+  - job_name: 'swift-service'
+    metrics_path: '/actuator/prometheus'
+    static_configs:
+      - targets: ['swift-service:8094']
+        labels:
+          application: 'swift-service'
+          service: 'banking'
+
+  # SEPA Service
+  - job_name: 'sepa-service'
+    metrics_path: '/actuator/prometheus'
+    static_configs:
+      - targets: ['sepa-service:8092']
+        labels:
+          application: 'sepa-service'
+          service: 'banking'
+
+  # AML Service
+  - job_name: 'aml-service'
+    metrics_path: '/actuator/prometheus'
+    static_configs:
+      - targets: ['aml-service:8093']
+        labels:
+          application: 'aml-service'
+          service: 'banking'
+
+  # API Gateway
+  - job_name: 'api-gateway'
+    metrics_path: '/actuator/prometheus'
+    static_configs:
+      - targets: ['api-gateway:8080']
+        labels:
+          application: 'api-gateway'
+          service: 'banking'
+
+  # Eureka Server
+  - job_name: 'eureka-server'
+    metrics_path: '/actuator/prometheus'
+    static_configs:
+      - targets: ['eureka-server:8761']
+        labels:
+          application: 'eureka-server'
+          service: 'banking'

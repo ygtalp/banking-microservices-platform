@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+        xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+        xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-4.20.xsd">
+
+    <changeSet id="002-add-gpi-fields-to-swift-transfers" author="claude-code">
+        <comment>Add UETR and GPI tracking fields to swift_transfers table</comment>
+
+        <!-- Add UETR column -->
+        <addColumn tableName="swift_transfers">
+            <column name="uetr" type="VARCHAR(36)">
+                <constraints unique="true" uniqueConstraintName="uk_swift_transfers_uetr"/>
+            </column>
+        </addColumn>
+
+        <!-- Add GPI enabled flag -->
+        <addColumn tableName="swift_transfers">
+            <column name="gpi_enabled" type="BOOLEAN" defaultValueBoolean="false">
+                <constraints nullable="true"/>
+            </column>
+        </addColumn>
+
+        <!-- Create index on UETR -->
+        <createIndex indexName="idx_swift_transfers_uetr" tableName="swift_transfers">
+            <column name="uetr"/>
+        </createIndex>
+
+        <!-- Create index on message_type -->
+        <createIndex indexName="idx_swift_transfers_message_type" tableName="swift_transfers">
+            <column name="message_type"/>
+        </createIndex>
+
+        <rollback>
+            <dropIndex indexName="idx_swift_transfers_message_type" tableName="swift_transfers"/>
+            <dropIndex indexName="idx_swift_transfers_uetr" tableName="swift_transfers"/>
+            <dropColumn tableName="swift_transfers" columnName="gpi_enabled"/>
+            <dropColumn tableName="swift_transfers" columnName="uetr"/>
+        </rollback>
+    </changeSet>
+
+</databaseChangeLog>

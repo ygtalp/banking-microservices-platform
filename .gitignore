@@ -1,0 +1,117 @@
+# Banking Microservices Platform - .gitignore
+
+# Maven
+**/target/
+**/pom.xml.tag
+**/pom.xml.releaseBackup
+**/pom.xml.versionsBackup
+**/pom.xml.next
+**/release.properties
+**/dependency-reduced-pom.xml
+**/.mvn/
+**/mvnw
+**/mvnw.cmd
+
+# Java
+*.class
+*.jar
+!**/target/*.jar
+*.war
+*.ear
+*.log
+*.ctxt
+.mtj.tmp/
+hs_err_pid*
+
+# IDE
+.idea/
+*.iml
+*.ipr
+*.iws
+.vscode/
+*.swp
+*.swo
+*~
+
+# OS
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Logs
+logs/*.txt
+logs/*.log
+**/application.log
+**/spring.log
+
+# Docker
+**/.dockerignore
+
+# Temporary files
+*.tmp
+*.bak
+*.backup
+*.orig
+*.original
+
+# Build artifacts
+**/build/
+**/dist/
+
+# Test results
+**/test-output/
+**/coverage/
+
+# Database
+*.db
+*.sqlite
+
+# Environment
+.env
+.env.local
+
+# Project specific
+account-service-full.txt
+config-analysis-*.txt
+transfer-service-files-*.txt
+banking-platform-source.zip
+
+.claude
+docs/agents/*.md
+session_logs/*.md
+info/*.md
+info/*.txt
+SESSION_SUMMARY.md
+CLAUDE.md.first
+banking-platform-source.zip
+cleanup-scripts.ps1
+/reorganize-project.ps1
+/NEXT_SESSION_PROMPT.md
+/cleanup-scripts.ps1
+/utils.ps1
+/quick-start.ps1
+/CLAUDE.md
+scripts/
+plans/
+plans/*.md
+ref/
+refchunks/
+spark/
+target/
+.idea/
+*.iml
+.vscode/
+*.ps1
+session_logs/
+SESSION_CONTEXT*.md
+TEST_COVERAGE_ANALYSIS.md
+CLAUDE.md
+
+
+# Keep important files
+!README.md
+!docker-compose.yml
+!init-databases.sql
+!pom.xml
+
+

@@ -1,0 +1,87 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+        xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+        xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-4.20.xsd">
+
+    <changeSet id="005-create-lau-tickets-table" author="claude-code">
+        <comment>Create LAU tickets table for SWIFT authentication and authorization tracking</comment>
+
+        <createTable tableName="lau_tickets">
+            <column name="id" type="BIGSERIAL">
+                <constraints primaryKey="true" primaryKeyName="pk_lau_tickets"/>
+            </column>
+
+            <column name="ticket_id" type="VARCHAR(64)">
+                <constraints nullable="false" unique="true" uniqueConstraintName="uk_lau_ticket_id"/>
+            </column>
+
+            <column name="user_id" type="VARCHAR(50)">
+                <constraints nullable="false"/>
+            </column>
+
+            <column name="username" type="VARCHAR(100)">
+                <constraints nullable="false"/>
+            </column>
+
+            <column name="user_roles" type="VARCHAR(500)"/>
+
+            <column name="encrypted_ticket" type="TEXT"/>
+
+            <column name="session_id" type="VARCHAR(100)"/>
+
+            <column name="client_ip" type="VARCHAR(45)"/>
+
+            <column name="user_agent" type="VARCHAR(500)"/>
+
+            <column name="status" type="VARCHAR(20)">
+                <constraints nullable="false"/>
+            </column>
+
+            <column name="created_at" type="TIMESTAMP" defaultValueComputed="CURRENT_TIMESTAMP">
+                <constraints nullable="false"/>
+            </column>
+
+            <column name="expires_at" type="TIMESTAMP">
+                <constraints nullable="false"/>
+            </column>
+
+            <column name="last_used_at" type="TIMESTAMP"/>
+
+            <column name="invalidated_at" type="TIMESTAMP"/>
+
+            <column name="operation_count" type="INTEGER" defaultValueNumeric="0"/>
+
+            <column name="last_operation" type="VARCHAR(100)"/>
+
+            <column name="invalidation_reason" type="VARCHAR(500)"/>
+        </createTable>
+
+        <!-- Indexes -->
+        <createIndex indexName="idx_lau_ticket_id" tableName="lau_tickets">
+            <column name="ticket_id"/>
+        </createIndex>
+
+        <createIndex indexName="idx_lau_user_id" tableName="lau_tickets">
+            <column name="user_id"/>
+        </createIndex>
+
+        <createIndex indexName="idx_lau_status" tableName="lau_tickets">
+            <column name="status"/>
+        </createIndex>
+
+        <createIndex indexName="idx_lau_created_at" tableName="lau_tickets">
+            <column name="created_at"/>
+        </createIndex>
+
+        <createIndex indexName="idx_lau_session_id" tableName="lau_tickets">
+            <column name="session_id"/>
+        </createIndex>
+
+        <rollback>
+            <dropTable tableName="lau_tickets"/>
+        </rollback>
+    </changeSet>
+
+</databaseChangeLog>
