@@ -50,10 +50,10 @@ public class UserPreferenceServiceImpl implements UserPreferenceService {
         existing.setSmsEnabled(preference.getSmsEnabled());
         existing.setPushEnabled(preference.getPushEnabled());
         existing.setInAppEnabled(preference.getInAppEnabled());
-        existing.setAccountNotifications(preference.getAccountNotifications());
-        existing.setTransferNotifications(preference.getTransferNotifications());
-        existing.setSecurityNotifications(preference.getSecurityNotifications());
-        existing.setMarketingNotifications(preference.getMarketingNotifications());
+        existing.setAccountNotificationsEnabled(preference.getAccountNotificationsEnabled());
+        existing.setTransferNotificationsEnabled(preference.getTransferNotificationsEnabled());
+        existing.setSecurityNotificationsEnabled(preference.getSecurityNotificationsEnabled());
+        existing.setMarketingNotificationsEnabled(preference.getMarketingNotificationsEnabled());
         existing.setLanguage(preference.getLanguage());
         existing.setTimezone(preference.getTimezone());
 
@@ -117,10 +117,10 @@ public class UserPreferenceServiceImpl implements UserPreferenceService {
         UserPreference preference = getUserPreference(userId);
 
         switch (notificationType.toLowerCase()) {
-            case "account" -> preference.setAccountNotifications(enabled);
-            case "transfer" -> preference.setTransferNotifications(enabled);
-            case "security" -> preference.setSecurityNotifications(enabled);
-            case "marketing" -> preference.setMarketingNotifications(enabled);
+            case "account" -> preference.setAccountNotificationsEnabled(enabled);
+            case "transfer" -> preference.setTransferNotificationsEnabled(enabled);
+            case "security" -> preference.setSecurityNotificationsEnabled(enabled);
+            case "marketing" -> preference.setMarketingNotificationsEnabled(enabled);
             default -> throw new IllegalArgumentException(
                 "Unknown notification type: " + notificationType);
         }

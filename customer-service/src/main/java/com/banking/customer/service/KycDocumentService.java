@@ -36,6 +36,11 @@ public class KycDocumentService {
         Customer customer = customerRepository.findByCustomerId(customerId)
                 .orElseThrow(() -> new CustomerNotFoundException("Customer not found: " + customerId));
 
+        // Check if document is expired
+        if (request.getExpiryDate() != null && request.getExpiryDate().isBefore(java.time.LocalDate.now())) {
+            throw new InvalidDocumentException("Document has expired on " + request.getExpiryDate());
+        }
+
         // Check if document type already exists for this customer
         if (kycDocumentRepository.existsByCustomerIdAndDocumentType(customer.getId(), request.getDocumentType())) {
             throw new InvalidDocumentException("Document of type " + request.getDocumentType() + " already exists for this customer");

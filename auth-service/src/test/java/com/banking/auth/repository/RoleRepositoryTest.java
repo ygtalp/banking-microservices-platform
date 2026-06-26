@@ -2,14 +2,16 @@ package com.banking.auth.repository;
 
 import com.banking.auth.model.Permission;
 import com.banking.auth.model.Role;
+import jakarta.persistence.EntityManager;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.jdbc.AutoConfigureTestDatabase;
 import org.springframework.boot.test.autoconfigure.orm.jpa.DataJpaTest;
-import org.springframework.test.context.DynamicPropertyRegistry;
-import org.springframework.test.context.DynamicPropertySource;
+import org.springframework.boot.testcontainers.service.connection.ServiceConnection;
+import org.springframework.context.annotation.Import;
+import com.banking.auth.config.JpaAuditingConfig;
 import org.testcontainers.containers.PostgreSQLContainer;
 import org.testcontainers.junit.jupiter.Container;
 import org.testcontainers.junit.jupiter.Testcontainers;
@@ -24,27 +26,26 @@ import static org.assertj.core.api.Assertions.*;
 @DataJpaTest
 @Testcontainers
 @AutoConfigureTestDatabase(replace = AutoConfigureTestDatabase.Replace.NONE)
+@Import(JpaAuditingConfig.class)
 @DisplayName("Role Repository Database Tests")
 class RoleRepositoryTest {
 
     @Container
+    @ServiceConnection
     static PostgreSQLContainer<?> postgres = new PostgreSQLContainer<>("postgres:16-alpine")
             .withDatabaseName("testdb")
             .withUsername("test")
             .withPassword("test");
 
-    @DynamicPropertySource
-    static void configureProperties(DynamicPropertyRegistry registry) {
-        registry.add("spring.datasource.url", postgres::getJdbcUrl);
-        registry.add("spring.datasource.username", postgres::getUsername);
-        registry.add("spring.datasource.password", postgres::getPassword);
-    }
 
     @Autowired
     private RoleRepository roleRepository;
 
     @Autowired
     private PermissionRepository permissionRepository;
+
+    @Autowired
+    private EntityManager entityManager;
 
     private Role adminRole;
     private Role customerRole;
@@ -54,8 +55,12 @@ class RoleRepositoryTest {
 
     @BeforeEach
     void setUp() {
-        roleRepository.deleteAll();
-        permissionRepository.deleteAll();
+        entityManager.createNativeQuery("DELETE FROM user_roles").executeUpdate();
+        entityManager.createNativeQuery("DELETE FROM role_permissions").executeUpdate();
+        entityManager.createNativeQuery("DELETE FROM roles").executeUpdate();
+        entityManager.createNativeQuery("DELETE FROM permissions").executeUpdate();
+        entityManager.flush();
+        entityManager.clear();
 
         // Create sample permissions
         readPermission = Permission.builder()

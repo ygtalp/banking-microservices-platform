@@ -44,6 +44,12 @@ class FraudDetectionControllerTest {
     @MockBean
     private com.banking.fraud.service.TokenBlacklistService tokenBlacklistService;
 
+    @MockBean
+    private com.banking.fraud.security.JwtTokenProvider jwtTokenProvider;
+
+    @MockBean
+    private com.banking.fraud.security.JwtAuthenticationEntryPoint jwtAuthenticationEntryPoint;
+
     private FraudCheckRequest checkRequest;
     private FraudCheckResponse checkResponse;
 
@@ -81,7 +87,7 @@ class FraudDetectionControllerTest {
                         .with(csrf())
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(objectMapper.writeValueAsString(checkRequest)))
-                .andExpect(status().isOk())
+                .andExpect(status().isCreated())
                 .andExpect(jsonPath("$.checkId").value("FRD-123456789012"))
                 .andExpect(jsonPath("$.riskScore").value(0))
                 .andExpect(jsonPath("$.riskLevel").value("LOW"))

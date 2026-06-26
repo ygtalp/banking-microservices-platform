@@ -5,6 +5,7 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 
 import java.text.DecimalFormat;
+import java.text.Normalizer;
 import java.time.format.DateTimeFormatter;
 
 /**
@@ -106,9 +107,9 @@ public class Mt103MessageGenerator {
         if (transfer.getOrderingCustomerAccount() != null) {
             block4.append("/").append(transfer.getOrderingCustomerAccount()).append("\n");
         }
-        block4.append(transfer.getOrderingCustomerName()).append("\n");
+        block4.append(normalizeSwiftText(transfer.getOrderingCustomerName())).append("\n");
         if (transfer.getOrderingCustomerAddress() != null) {
-            block4.append(transfer.getOrderingCustomerAddress()).append("\n");
+            block4.append(normalizeSwiftText(transfer.getOrderingCustomerAddress())).append("\n");
         }
 
         // :52A: Ordering Institution (optional)
@@ -135,9 +136,9 @@ public class Mt103MessageGenerator {
         if (transfer.getBeneficiaryAccount() != null) {
             block4.append("/").append(transfer.getBeneficiaryAccount()).append("\n");
         }
-        block4.append(transfer.getBeneficiaryName()).append("\n");
+        block4.append(normalizeSwiftText(transfer.getBeneficiaryName())).append("\n");
         if (transfer.getBeneficiaryAddress() != null) {
-            block4.append(transfer.getBeneficiaryAddress()).append("\n");
+            block4.append(normalizeSwiftText(transfer.getBeneficiaryAddress())).append("\n");
         }
 
         // :70: Remittance Information (optional, max 4x35 chars)
@@ -159,6 +160,25 @@ public class Mt103MessageGenerator {
     private String generateBlock5(SwiftTransfer transfer) {
         // Simplified trailer - in production would include MAC (Message Authentication Code)
         return "{5:{CHK:ABCDEF123456}}";
+    }
+
+    /**
+     * Normalize text for SWIFT messages.
+     * SWIFT uses a restricted character set: uppercase A-Z, 0-9, and limited special chars.
+     * Accented characters are normalized to their ASCII equivalents.
+     * Apostrophes are replaced with spaces.
+     */
+    private String normalizeSwiftText(String text) {
+        if (text == null) {
+            return null;
+        }
+        // Decompose accented characters and remove combining marks
+        String normalized = Normalizer.normalize(text, Normalizer.Form.NFD)
+                .replaceAll("\\p{InCombiningDiacriticalMarks}+", "");
+        // Replace apostrophes with space
+        normalized = normalized.replace("'", " ");
+        // Uppercase
+        return normalized.toUpperCase();
     }
 
     /**

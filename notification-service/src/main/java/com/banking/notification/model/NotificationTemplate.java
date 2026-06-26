@@ -10,6 +10,8 @@ import org.springframework.data.annotation.LastModifiedDate;
 import org.springframework.data.jpa.domain.support.AuditingEntityListener;
 
 import java.time.LocalDateTime;
+import java.util.ArrayList;
+import java.util.List;
 
 @Entity
 @Table(name = "notification_templates", indexes = {
@@ -45,6 +47,12 @@ public class NotificationTemplate {
 
     @Column(name = "body_template", columnDefinition = "TEXT", nullable = false)
     private String bodyTemplate;
+
+    @ElementCollection
+    @CollectionTable(name = "template_variables", joinColumns = @JoinColumn(name = "template_id"))
+    @Column(name = "variable_name")
+    @Builder.Default
+    private List<String> variables = new ArrayList<>();
 
     @Column(name = "is_active", nullable = false)
     @Builder.Default
@@ -87,6 +95,9 @@ public class NotificationTemplate {
     }
 
     public String renderBody(java.util.Map<String, String> parameters) {
+        if (bodyTemplate == null) {
+            return null;
+        }
         String result = bodyTemplate;
         for (java.util.Map.Entry<String, String> entry : parameters.entrySet()) {
             String placeholder = "{{" + entry.getKey() + "}}";

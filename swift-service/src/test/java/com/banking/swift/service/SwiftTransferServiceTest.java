@@ -155,16 +155,20 @@ class SwiftTransferServiceTest {
     void shouldGenerateUniqueTransactionReference() {
         // Given
         when(bicValidationService.isValidBic(any())).thenReturn(true);
+        ArgumentCaptor<SwiftTransfer> captor = ArgumentCaptor.forClass(SwiftTransfer.class);
         when(swiftTransferRepository.save(any(SwiftTransfer.class))).thenAnswer(i -> i.getArgument(0));
 
         // When
-        SwiftTransfer result1 = swiftTransferService.createSwiftTransfer(sampleTransfer);
-        SwiftTransfer result2 = swiftTransferService.createSwiftTransfer(sampleTransfer);
+        swiftTransferService.createSwiftTransfer(sampleTransfer);
+        String ref1 = sampleTransfer.getTransactionReference();
+
+        swiftTransferService.createSwiftTransfer(sampleTransfer);
+        String ref2 = sampleTransfer.getTransactionReference();
 
         // Then
-        assertThat(result1.getTransactionReference()).isNotEqualTo(result2.getTransactionReference());
-        assertThat(result1.getTransactionReference()).matches("SWFT[A-Z0-9]{12}");
-        assertThat(result2.getTransactionReference()).matches("SWFT[A-Z0-9]{12}");
+        assertThat(ref1).isNotEqualTo(ref2);
+        assertThat(ref1).matches("SWFT[A-Z0-9]{12}");
+        assertThat(ref2).matches("SWFT[A-Z0-9]{12}");
     }
 
     @Test

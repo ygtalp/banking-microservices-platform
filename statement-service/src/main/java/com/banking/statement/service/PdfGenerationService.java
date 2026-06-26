@@ -33,6 +33,9 @@ public class PdfGenerationService {
     private static final DateTimeFormatter DATETIME_FORMATTER = DateTimeFormatter.ofPattern("dd/MM/yyyy HH:mm");
 
     public String generateStatementPdf(Statement statement, List<TransactionDTO> transactions) {
+        if (statement == null) {
+            throw new RuntimeException("Failed to generate PDF: statement cannot be null");
+        }
         try {
             // Create directory if not exists
             Path directoryPath = Paths.get(pdfDirectory);

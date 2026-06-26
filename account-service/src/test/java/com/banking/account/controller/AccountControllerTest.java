@@ -10,7 +10,10 @@ import com.banking.account.model.AccountHistory;
 import com.banking.account.model.AccountStatus;
 import com.banking.account.model.AccountType;
 import com.banking.account.model.Currency;
+import com.banking.account.security.JwtAuthenticationEntryPoint;
+import com.banking.account.security.JwtTokenProvider;
 import com.banking.account.service.AccountService;
+import com.banking.account.service.TokenBlacklistService;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
@@ -50,6 +53,15 @@ class AccountControllerTest {
 
     @MockBean
     private AccountService accountService;
+
+    @MockBean
+    private JwtTokenProvider jwtTokenProvider;
+
+    @MockBean
+    private TokenBlacklistService tokenBlacklistService;
+
+    @MockBean
+    private JwtAuthenticationEntryPoint jwtAuthenticationEntryPoint;
 
     private CreateAccountRequest createAccountRequest;
     private AccountResponse accountResponse;
@@ -477,8 +489,8 @@ class AccountControllerTest {
                 .andExpect(jsonPath("$.success").value(true))
                 .andExpect(jsonPath("$.message").value("Account history retrieved successfully"))
                 .andExpect(jsonPath("$.data", hasSize(2)))
-                .andExpect(jsonPath("$.data[0].action").value("ACCOUNT_CREATED"))
-                .andExpect(jsonPath("$.data[1].action").value("BALANCE_CREDIT"));
+                .andExpect(jsonPath("$.data[0].operation").value("ACCOUNT_CREATED"))
+                .andExpect(jsonPath("$.data[1].operation").value("BALANCE_CREDIT"));
     }
 
     @Test

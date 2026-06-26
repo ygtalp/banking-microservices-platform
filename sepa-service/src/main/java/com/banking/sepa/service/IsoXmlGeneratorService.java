@@ -120,6 +120,36 @@ public class IsoXmlGeneratorService {
                "</Document>";
     }
 
+    public String generatePainXml(com.banking.sepa.model.SepaBatch batch) {
+        log.info("Generating pain XML for SEPA batch: {}", batch.getBatchId());
+
+        StringBuilder xml = new StringBuilder();
+        xml.append(XML_HEADER).append("\n");
+        xml.append("<Document xmlns=\"urn:iso:std:iso:20022:tech:xsd:pain.001.001.03\">\n");
+        xml.append("  <CstmrCdtTrfInitn>\n");
+
+        // Group Header
+        xml.append("    <GrpHdr>\n");
+        xml.append("      <MsgId>").append(batch.getMessageId()).append("</MsgId>\n");
+        xml.append("      <CreDtTm>").append(batch.getCreationDateTime()
+                .format(java.time.format.DateTimeFormatter.ISO_DATE_TIME)).append("</CreDtTm>\n");
+        xml.append("      <NbOfTxs>").append(batch.getNumberOfTransactions()).append("</NbOfTxs>\n");
+        xml.append("      <CtrlSum>").append(batch.getTotalAmount()).append("</CtrlSum>\n");
+        if (batch.getInitiatingPartyName() != null) {
+            xml.append("      <InitgPty><Nm>").append(escapeXml(batch.getInitiatingPartyName()))
+               .append("</Nm></InitgPty>\n");
+        }
+        xml.append("    </GrpHdr>\n");
+
+        xml.append("  </CstmrCdtTrfInitn>\n");
+        xml.append("</Document>");
+
+        String painXml = xml.toString();
+        log.debug("Generated pain XML: {} characters", painXml.length());
+
+        return painXml;
+    }
+
     private String escapeXml(String text) {
         if (text == null) {
             return "";

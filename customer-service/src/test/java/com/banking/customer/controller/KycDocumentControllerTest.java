@@ -30,7 +30,11 @@ import static org.mockito.Mockito.*;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
 
-@WebMvcTest(KycDocumentController.class)
+@WebMvcTest(controllers = KycDocumentController.class,
+        excludeAutoConfiguration = {
+                org.springframework.boot.autoconfigure.security.servlet.SecurityAutoConfiguration.class,
+                org.springframework.boot.autoconfigure.security.servlet.SecurityFilterAutoConfiguration.class
+        })
 @DisplayName("KycDocumentController Unit Tests")
 class KycDocumentControllerTest {
 
@@ -42,6 +46,15 @@ class KycDocumentControllerTest {
 
     @MockBean
     private KycDocumentService kycDocumentService;
+
+    @MockBean
+    private com.banking.customer.security.JwtTokenProvider jwtTokenProvider;
+
+    @MockBean
+    private com.banking.customer.service.TokenBlacklistService tokenBlacklistService;
+
+    @MockBean
+    private com.banking.customer.security.JwtAuthenticationEntryPoint jwtAuthenticationEntryPoint;
 
     private UploadDocumentRequest uploadRequest;
     private KycDocumentResponse documentResponse;

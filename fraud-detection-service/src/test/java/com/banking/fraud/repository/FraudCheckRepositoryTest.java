@@ -10,11 +10,13 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.jdbc.AutoConfigureTestDatabase;
 import org.springframework.boot.test.autoconfigure.orm.jpa.DataJpaTest;
 import org.testcontainers.containers.PostgreSQLContainer;
+import org.springframework.boot.testcontainers.service.connection.ServiceConnection;
 import org.testcontainers.junit.jupiter.Container;
 import org.testcontainers.junit.jupiter.Testcontainers;
 
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
+import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
 import java.util.Optional;
@@ -28,6 +30,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 class FraudCheckRepositoryTest {
 
     @Container
+    @ServiceConnection
     static PostgreSQLContainer<?> postgres = new PostgreSQLContainer<>("postgres:16-alpine")
             .withDatabaseName("fraud_test")
             .withUsername("test")
@@ -52,7 +55,7 @@ class FraudCheckRepositoryTest {
                 .riskScore(0)
                 .riskLevel(RiskLevel.LOW)
                 .status(FraudCheckStatus.PASSED)
-                .reasons(Arrays.asList())
+                .reasons(new ArrayList<>())
                 .checkedAt(LocalDateTime.now().minusHours(2))
                 .build();
 
@@ -64,8 +67,8 @@ class FraudCheckRepositoryTest {
                 .riskScore(40)
                 .riskLevel(RiskLevel.MEDIUM)
                 .status(FraudCheckStatus.FLAGGED)
-                .reasons(Arrays.asList("High amount"))
-                .checkedAt(LocalDateTime.now().minusHours(1))
+                .reasons(new ArrayList<>(Arrays.asList("High amount")))
+                .checkedAt(LocalDateTime.now().minusMinutes(15))
                 .build();
 
         fraudCheck3 = FraudCheck.builder()
@@ -76,7 +79,7 @@ class FraudCheckRepositoryTest {
                 .riskScore(85)
                 .riskLevel(RiskLevel.CRITICAL)
                 .status(FraudCheckStatus.BLOCKED)
-                .reasons(Arrays.asList("High amount", "Velocity check"))
+                .reasons(new ArrayList<>(Arrays.asList("High amount", "Velocity check")))
                 .checkedAt(LocalDateTime.now())
                 .build();
 

@@ -9,9 +9,13 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.jdbc.AutoConfigureTestDatabase;
 import org.springframework.boot.test.autoconfigure.orm.jpa.DataJpaTest;
 import org.testcontainers.containers.PostgreSQLContainer;
+import org.springframework.boot.testcontainers.service.connection.ServiceConnection;
+import org.springframework.context.annotation.Import;
+import com.banking.notification.config.JpaAuditingConfig;
 import org.testcontainers.junit.jupiter.Container;
 import org.testcontainers.junit.jupiter.Testcontainers;
 
+import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
 import java.util.Optional;
@@ -21,10 +25,12 @@ import static org.assertj.core.api.Assertions.assertThat;
 @DataJpaTest
 @Testcontainers
 @AutoConfigureTestDatabase(replace = AutoConfigureTestDatabase.Replace.NONE)
+@Import(JpaAuditingConfig.class)
 @DisplayName("NotificationTemplateRepository Database Tests")
 class NotificationTemplateRepositoryTest {
 
     @Container
+    @ServiceConnection
     static PostgreSQLContainer<?> postgres = new PostgreSQLContainer<>("postgres:16-alpine")
             .withDatabaseName("notification_template_test")
             .withUsername("test")
@@ -47,7 +53,7 @@ class NotificationTemplateRepositoryTest {
                 .channel(NotificationChannel.EMAIL)
                 .subjectTemplate("Welcome {{userName}}")
                 .bodyTemplate("Dear {{userName}}, welcome to our platform.")
-                .variables(Arrays.asList("userName"))
+                .variables(new ArrayList<>(Arrays.asList("userName")))
                 .isActive(true)
                 .language("en")
                 .build();
@@ -58,7 +64,7 @@ class NotificationTemplateRepositoryTest {
                 .channel(NotificationChannel.SMS)
                 .subjectTemplate("Transfer Alert")
                 .bodyTemplate("Your transfer of {{amount}} has been completed.")
-                .variables(Arrays.asList("amount"))
+                .variables(new ArrayList<>(Arrays.asList("amount")))
                 .isActive(true)
                 .language("en")
                 .build();
@@ -86,7 +92,7 @@ class NotificationTemplateRepositoryTest {
                 .channel(NotificationChannel.PUSH)
                 .subjectTemplate("New Notification")
                 .bodyTemplate("You have a new notification about {{topic}}")
-                .variables(Arrays.asList("topic"))
+                .variables(new ArrayList<>(Arrays.asList("topic")))
                 .isActive(true)
                 .language("en")
                 .build();
@@ -281,7 +287,7 @@ class NotificationTemplateRepositoryTest {
                 .channel(NotificationChannel.EMAIL)
                 .subjectTemplate("Transfer from {{fromAccount}} to {{toAccount}}")
                 .bodyTemplate("Transfer of {{amount}} {{currency}} completed on {{date}}")
-                .variables(Arrays.asList("fromAccount", "toAccount", "amount", "currency", "date"))
+                .variables(new ArrayList<>(Arrays.asList("fromAccount", "toAccount", "amount", "currency", "date")))
                 .isActive(true)
                 .language("en")
                 .build();
@@ -325,6 +331,7 @@ class NotificationTemplateRepositoryTest {
         // Arrange
         NotificationTemplate noVars = NotificationTemplate.builder()
                 .templateCode("NO_VARS")
+                .templateName("No Variables Template")
                 .channel(NotificationChannel.EMAIL)
                 .subjectTemplate("Static subject")
                 .bodyTemplate("Static body content")

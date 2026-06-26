@@ -50,6 +50,7 @@
             <column name="sent_at" type="TIMESTAMP"/>
             <column name="delivered_at" type="TIMESTAMP"/>
             <column name="read_at" type="TIMESTAMP"/>
+            <column name="failed_at" type="TIMESTAMP"/>
 
             <!-- External Integration -->
             <column name="external_id" type="VARCHAR(255)"/>

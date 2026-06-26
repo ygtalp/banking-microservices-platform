@@ -94,6 +94,9 @@ public class Notification {
     @Column(name = "read_at")
     private LocalDateTime readAt;
 
+    @Column(name = "failed_at")
+    private LocalDateTime failedAt;
+
     @Column(name = "external_id", length = 255)
     private String externalId; // External provider's message ID
 
@@ -106,7 +109,11 @@ public class Notification {
     private LocalDateTime updatedAt;
 
     @PrePersist
-    protected void onCreate() {
+    public void onPrePersist() {
+        onCreate();
+    }
+
+    public void onCreate() {
         if (notificationId == null) {
             notificationId = generateNotificationId();
         }
@@ -116,8 +123,13 @@ public class Notification {
     }
 
     private String generateNotificationId() {
-        return "NOT-" + System.currentTimeMillis() + "-" +
-               (int)(Math.random() * 10000);
+        // Generate a 17-char ID: "NOTIF-" (6 chars) + 11 alphanumeric chars
+        String chars = "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789";
+        StringBuilder sb = new StringBuilder("NOTIF-");
+        for (int i = 0; i < 11; i++) {
+            sb.append(chars.charAt((int)(Math.random() * chars.length())));
+        }
+        return sb.toString();
     }
 
     // Helper methods
@@ -142,6 +154,7 @@ public class Notification {
     public void markAsFailed(String errorMessage) {
         this.status = NotificationStatus.FAILED;
         this.errorMessage = errorMessage;
+        this.failedAt = LocalDateTime.now();
     }
 
     public void markAsCancelled() {
@@ -149,6 +162,7 @@ public class Notification {
     }
 
     public void markAsRead() {
+        this.status = NotificationStatus.READ;
         this.readAt = LocalDateTime.now();
     }
 

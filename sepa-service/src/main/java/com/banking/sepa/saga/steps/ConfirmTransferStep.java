@@ -33,7 +33,7 @@ public class ConfirmTransferStep {
 
         try {
             // Update transfer status
-            transfer.setStatus(SepaTransfer.TransferStatus.COMPLETED);
+            transfer.setStatus(SepaTransfer.SepaTransferStatus.COMPLETED);
             transfer.setCompletedAt(LocalDateTime.now());
             transfer.setHasErrors(false);
 
@@ -62,7 +62,7 @@ public class ConfirmTransferStep {
 
         try {
             // Update transfer status to FAILED
-            transfer.setStatus(SepaTransfer.TransferStatus.FAILED);
+            transfer.setStatus(SepaTransfer.SepaTransferStatus.FAILED);
             transfer.setHasErrors(true);
             transfer.setErrorMessage("Transfer failed during confirmation");
 

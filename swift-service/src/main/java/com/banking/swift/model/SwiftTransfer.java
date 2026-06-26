@@ -44,14 +44,17 @@ public class SwiftTransfer implements Serializable {
 
     // GPI Enabled flag
     @Column(name = "gpi_enabled")
+    @Builder.Default
     private Boolean gpiEnabled = false;
 
     // Message Type (MT103, MT202, MT910, MT950)
     @Column(name = "message_type", nullable = false, length = 6)
+    @Builder.Default
     private String messageType = "MT103";
 
     // Bank Operation Code (:23B)
     @Column(name = "bank_operation_code", length = 4)
+    @Builder.Default
     private String bankOperationCode = "CRED"; // CRED for credit transfer
 
     // Value Date, Currency, Amount (:32A)
@@ -115,6 +118,7 @@ public class SwiftTransfer implements Serializable {
     // Details of Charges (:71A)
     @Enumerated(EnumType.STRING)
     @Column(name = "charge_type", nullable = false, length = 3)
+    @Builder.Default
     private ChargeType chargeType = ChargeType.SHA; // SHA (shared) is most common
 
     // Fee Calculation
@@ -134,6 +138,7 @@ public class SwiftTransfer implements Serializable {
     // Status and Processing
     @Enumerated(EnumType.STRING)
     @Column(name = "status", nullable = false, length = 20)
+    @Builder.Default
     private SwiftTransferStatus status = SwiftTransferStatus.PENDING;
 
     @Column(name = "status_reason", length = 500)
@@ -141,12 +146,15 @@ public class SwiftTransfer implements Serializable {
 
     // Compliance
     @Column(name = "ofac_checked")
+    @Builder.Default
     private Boolean ofacChecked = false;
 
     @Column(name = "sanctions_checked")
+    @Builder.Default
     private Boolean sanctionsChecked = false;
 
     @Column(name = "compliance_cleared")
+    @Builder.Default
     private Boolean complianceCleared = false;
 
     @Column(name = "compliance_notes", length = 500)
@@ -187,8 +195,8 @@ public class SwiftTransfer implements Serializable {
     // Business Logic Methods
     public void calculateFees(BigDecimal fixedFeeAmount, BigDecimal percentageRate) {
         this.fixedFee = fixedFeeAmount;
-        this.percentageFee = percentageRate;
-        this.totalFee = fixedFeeAmount.add(this.amount.multiply(percentageRate));
+        this.percentageFee = this.amount.multiply(percentageRate);
+        this.totalFee = fixedFeeAmount.add(this.percentageFee);
     }
 
     public void markAsProcessing() {

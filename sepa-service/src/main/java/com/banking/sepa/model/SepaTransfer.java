@@ -89,6 +89,16 @@ public class SepaTransfer implements Serializable {
     @Column(name = "charge_bearer", length = 10)
     private String chargeBearer; // SLEV (default), SHAR, etc.
 
+    // Additional party information
+    @Column(name = "debtor_address", length = 200)
+    private String debtorAddress;
+
+    @Column(name = "creditor_address", length = 200)
+    private String creditorAddress;
+
+    @Column(name = "purpose_code", length = 4)
+    private String purposeCode;
+
     // ISO 20022 XML
     @Column(name = "iso_xml", columnDefinition = "TEXT")
     private String isoXml;
@@ -106,6 +116,15 @@ public class SepaTransfer implements Serializable {
     // Processing
     @Column(name = "processed_at")
     private LocalDateTime processedAt;
+
+    @Column(name = "irrevocable")
+    private Boolean irrevocable;
+
+    @Column(name = "completed_at")
+    private LocalDateTime completedAt;
+
+    @Column(name = "has_errors")
+    private Boolean hasErrors;
 
     @Column(name = "error_message", columnDefinition = "TEXT")
     private String errorMessage;
@@ -154,6 +173,7 @@ public class SepaTransfer implements Serializable {
         SUBMITTING,
         SUBMITTED,
         PROCESSING,
+        COMPLETING,
         COMPLETED,
         COMPENSATING,
         COMPENSATED,

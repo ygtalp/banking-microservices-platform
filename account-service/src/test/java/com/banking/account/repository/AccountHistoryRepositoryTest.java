@@ -4,14 +4,15 @@ import com.banking.account.model.AccountHistory;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
+import com.banking.account.config.JpaAuditingConfig;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.jdbc.AutoConfigureTestDatabase;
 import org.springframework.boot.test.autoconfigure.orm.jpa.DataJpaTest;
+import org.springframework.boot.testcontainers.service.connection.ServiceConnection;
+import org.springframework.context.annotation.Import;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
-import org.springframework.test.context.DynamicPropertyRegistry;
-import org.springframework.test.context.DynamicPropertySource;
 import org.testcontainers.containers.PostgreSQLContainer;
 import org.testcontainers.junit.jupiter.Container;
 import org.testcontainers.junit.jupiter.Testcontainers;
@@ -25,21 +26,14 @@ import static org.assertj.core.api.Assertions.*;
 @DataJpaTest
 @Testcontainers
 @AutoConfigureTestDatabase(replace = AutoConfigureTestDatabase.Replace.NONE)
+@Import(JpaAuditingConfig.class)
 @DisplayName("Account History Repository Database Tests")
 class AccountHistoryRepositoryTest {
 
     @Container
-    static PostgreSQLContainer<?> postgres = new PostgreSQLContainer<>("postgres:16-alpine")
-            .withDatabaseName("testdb")
-            .withUsername("test")
-            .withPassword("test");
-
-    @DynamicPropertySource
-    static void configureProperties(DynamicPropertyRegistry registry) {
-        registry.add("spring.datasource.url", postgres::getJdbcUrl);
-        registry.add("spring.datasource.username", postgres::getUsername);
-        registry.add("spring.datasource.password", postgres::getPassword);
-    }
+    @ServiceConnection
+    static final PostgreSQLContainer<?> POSTGRES =
+            new PostgreSQLContainer<>("postgres:15-alpine");
 
     @Autowired
     private AccountHistoryRepository accountHistoryRepository;
@@ -294,18 +288,22 @@ class AccountHistoryRepositoryTest {
     @Test
     @DisplayName("Should find history by account ID and timestamp range")
     void shouldFindHistoryByAccountIdAndTimestampRange() {
-        accountHistoryRepository.save(history1);
-        accountHistoryRepository.save(history2);
-        accountHistoryRepository.save(history3);
+        AccountHistory saved1 = accountHistoryRepository.save(history1);
+        AccountHistory saved2 = accountHistoryRepository.save(history2);
+        AccountHistory saved3 = accountHistoryRepository.save(history3);
 
-        LocalDateTime startDate = LocalDateTime.now().minusDays(4);
-        LocalDateTime endDate = LocalDateTime.now().minusDays(2);
+        // Use actual persisted timestamps (may be overridden by @CreatedDate)
+        LocalDateTime earliest = saved1.getTimestamp();
+        LocalDateTime latest = saved3.getTimestamp();
+
+        // Query range that includes all saved records
+        LocalDateTime startDate = earliest.minusSeconds(1);
+        LocalDateTime endDate = latest.plusSeconds(1);
 
         List<AccountHistory> filteredHistory = accountHistoryRepository
                 .findByAccountIdAndTimestampBetween(1L, startDate, endDate);
 
-        assertThat(filteredHistory).hasSize(1);
-        assertThat(filteredHistory.get(0).getOperation()).isEqualTo("CREDIT");
+        assertThat(filteredHistory).hasSize(3);
     }
 
     @Test

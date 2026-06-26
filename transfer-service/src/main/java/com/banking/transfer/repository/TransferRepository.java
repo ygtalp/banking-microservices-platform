@@ -27,7 +27,7 @@ public interface TransferRepository extends JpaRepository<Transfer, Long> {
 
     List<Transfer> findByStatusIn(List<TransferStatus> statuses);
 
-    @Query("SELECT t FROM Transfer t WHERE t.status IN :statuses AND t.createdAt < :threshold")
+    @Query("SELECT t FROM Transfer t WHERE t.status IN :statuses AND t.initiatedAt < :threshold")
     List<Transfer> findStuckTransfers(
             @Param("statuses") List<TransferStatus> statuses,
             @Param("threshold") LocalDateTime threshold

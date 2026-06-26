@@ -11,8 +11,9 @@ import org.springframework.boot.test.autoconfigure.jdbc.AutoConfigureTestDatabas
 import org.springframework.boot.test.autoconfigure.orm.jpa.DataJpaTest;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
-import org.springframework.test.context.DynamicPropertyRegistry;
-import org.springframework.test.context.DynamicPropertySource;
+import org.springframework.boot.testcontainers.service.connection.ServiceConnection;
+import org.springframework.context.annotation.Import;
+import com.banking.swift.config.JpaAuditingConfig;
 import org.testcontainers.containers.PostgreSQLContainer;
 import org.testcontainers.junit.jupiter.Container;
 import org.testcontainers.junit.jupiter.Testcontainers;
@@ -28,21 +29,17 @@ import static org.assertj.core.api.Assertions.assertThat;
 @DataJpaTest
 @Testcontainers
 @AutoConfigureTestDatabase(replace = AutoConfigureTestDatabase.Replace.NONE)
+@Import(JpaAuditingConfig.class)
 @DisplayName("Swift Transfer Repository Database Tests")
 class SwiftTransferRepositoryTest {
 
     @Container
+    @ServiceConnection
     static PostgreSQLContainer<?> postgres = new PostgreSQLContainer<>("postgres:16-alpine")
             .withDatabaseName("banking_swift_test")
             .withUsername("test")
             .withPassword("test");
 
-    @DynamicPropertySource
-    static void configureProperties(DynamicPropertyRegistry registry) {
-        registry.add("spring.datasource.url", postgres::getJdbcUrl);
-        registry.add("spring.datasource.username", postgres::getUsername);
-        registry.add("spring.datasource.password", postgres::getPassword);
-    }
 
     @Autowired
     private SwiftTransferRepository swiftTransferRepository;
@@ -150,6 +147,7 @@ class SwiftTransferRepositoryTest {
                 .amount(new BigDecimal("2000.00"))
                 .orderingCustomerName("Test")
                 .senderBic("BNPAFRPPXXX")
+                .senderName("BNP Paribas")
                 .beneficiaryBankBic("DEUTDEFFXXX")
                 .beneficiaryName("Test Beneficiary")
                 .beneficiaryAccount("DE89370400440532013000")
@@ -218,6 +216,7 @@ class SwiftTransferRepositoryTest {
                 .amount(new BigDecimal("3000.00"))
                 .orderingCustomerName("Test")
                 .senderBic("BNPAFRPPXXX")
+                .senderName("BNP Paribas")
                 .beneficiaryBankBic("DEUTDEFFXXX")
                 .beneficiaryName("Test")
                 .beneficiaryAccount("DE89370400440532013000")
@@ -349,6 +348,7 @@ class SwiftTransferRepositoryTest {
                 .amount(new BigDecimal("8000.00"))
                 .orderingCustomerName("Test")
                 .senderBic("BNPAFRPPXXX")
+                .senderName("BNP Paribas")
                 .beneficiaryBankBic("DEUTDEFFXXX")
                 .beneficiaryName("Test")
                 .beneficiaryAccount("GB29NWBK60161331926819")

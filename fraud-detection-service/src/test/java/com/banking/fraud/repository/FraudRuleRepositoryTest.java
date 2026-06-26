@@ -9,6 +9,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.jdbc.AutoConfigureTestDatabase;
 import org.springframework.boot.test.autoconfigure.orm.jpa.DataJpaTest;
 import org.testcontainers.containers.PostgreSQLContainer;
+import org.springframework.boot.testcontainers.service.connection.ServiceConnection;
 import org.testcontainers.junit.jupiter.Container;
 import org.testcontainers.junit.jupiter.Testcontainers;
 
@@ -27,6 +28,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 class FraudRuleRepositoryTest {
 
     @Container
+    @ServiceConnection
     static PostgreSQLContainer<?> postgres = new PostgreSQLContainer<>("postgres:16-alpine")
             .withDatabaseName("fraud_rule_test")
             .withUsername("test")
@@ -203,8 +205,8 @@ class FraudRuleRepositoryTest {
     void should_SetCreatedAt_When_RuleSaved() {
         // Arrange
         FraudRule rule = FraudRule.builder()
-                .ruleId("RULE-TIME-001")
-                .ruleName("Time Based")
+                .ruleId("RULE-TIME-TEST-001")
+                .ruleName("Time Based Test")
                 .ruleType(RuleType.TIME)
                 .enabled(true)
                 .startHour(0)
@@ -388,8 +390,8 @@ class FraudRuleRepositoryTest {
     void should_SaveDailyLimitRule_When_DailyLimitType() {
         // Arrange
         FraudRule dailyRule = FraudRule.builder()
-                .ruleId("RULE-DAILY-001")
-                .ruleName("Daily Limit")
+                .ruleId("RULE-DAILY-TEST-001")
+                .ruleName("Daily Limit Test")
                 .ruleType(RuleType.DAILY_LIMIT)
                 .enabled(true)
                 .threshold(new BigDecimal("100000.00"))
@@ -399,7 +401,7 @@ class FraudRuleRepositoryTest {
 
         // Act
         fraudRuleRepository.save(dailyRule);
-        FraudRule found = fraudRuleRepository.findByRuleId("RULE-DAILY-001").orElseThrow();
+        FraudRule found = fraudRuleRepository.findByRuleId("RULE-DAILY-TEST-001").orElseThrow();
 
         // Assert
         assertThat(found.getRuleType()).isEqualTo(RuleType.DAILY_LIMIT);

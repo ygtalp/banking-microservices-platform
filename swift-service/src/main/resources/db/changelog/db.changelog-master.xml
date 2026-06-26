@@ -11,5 +11,6 @@
     <include file="db/changelog/004-create-gpi-tracker-entries-table.xml"/>
     <include file="db/changelog/005-create-lau-tickets-table.xml"/>
     <include file="db/changelog/006-create-lau-audit-logs-table.xml"/>
+    <include file="db/changelog/007-add-missing-swift-transfer-columns.xml"/>
 
 </databaseChangeLog>

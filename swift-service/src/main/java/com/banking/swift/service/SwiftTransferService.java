@@ -98,7 +98,7 @@ public class SwiftTransferService {
         log.info("Processing SWIFT transfer: {}", transactionReference);
 
         SwiftTransfer transfer = swiftTransferRepository.findByTransactionReference(transactionReference)
-                .orElseThrow(() -> new RuntimeException("Transfer not found: " + transactionReference));
+                .orElseThrow(() -> new com.banking.swift.exception.SwiftTransferNotFoundException("Transfer not found: " + transactionReference));
 
         if (transfer.getStatus() != SwiftTransferStatus.PENDING) {
             throw new RuntimeException("Transfer is not in PENDING status");
@@ -153,7 +153,7 @@ public class SwiftTransferService {
         log.info("Completing SWIFT transfer: {}", transactionReference);
 
         SwiftTransfer transfer = swiftTransferRepository.findByTransactionReference(transactionReference)
-                .orElseThrow(() -> new RuntimeException("Transfer not found: " + transactionReference));
+                .orElseThrow(() -> new com.banking.swift.exception.SwiftTransferNotFoundException("Transfer not found: " + transactionReference));
 
         transfer.markAsCompleted(settlementReference);
         SwiftTransfer completedTransfer = swiftTransferRepository.save(transfer);
@@ -186,7 +186,7 @@ public class SwiftTransferService {
         log.info("Failing SWIFT transfer: {} - Reason: {}", transactionReference, reason);
 
         SwiftTransfer transfer = swiftTransferRepository.findByTransactionReference(transactionReference)
-                .orElseThrow(() -> new RuntimeException("Transfer not found: " + transactionReference));
+                .orElseThrow(() -> new com.banking.swift.exception.SwiftTransferNotFoundException("Transfer not found: " + transactionReference));
 
         transfer.markAsFailed(reason);
         SwiftTransfer failedTransfer = swiftTransferRepository.save(transfer);
@@ -212,7 +212,7 @@ public class SwiftTransferService {
     @Cacheable(value = "swift-transfers", key = "#transactionReference")
     public SwiftTransfer getTransferByReference(String transactionReference) {
         return swiftTransferRepository.findByTransactionReference(transactionReference)
-                .orElseThrow(() -> new RuntimeException("Transfer not found: " + transactionReference));
+                .orElseThrow(() -> new com.banking.swift.exception.SwiftTransferNotFoundException("Transfer not found: " + transactionReference));
     }
 
     /**

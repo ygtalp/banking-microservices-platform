@@ -63,6 +63,13 @@ public class BicValidationService {
             return false;
         }
 
+        // Validate location code - "XX" is a reserved placeholder, not a valid location
+        String locationCode = bic.substring(6, 8);
+        if ("XX".equals(locationCode)) {
+            log.warn("Invalid BIC location code (reserved placeholder): {}", locationCode);
+            return false;
+        }
+
         return true;
     }
 

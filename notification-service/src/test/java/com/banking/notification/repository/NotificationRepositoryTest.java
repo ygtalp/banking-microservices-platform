@@ -10,9 +10,13 @@ import org.springframework.boot.test.autoconfigure.orm.jpa.DataJpaTest;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.testcontainers.containers.PostgreSQLContainer;
+import org.springframework.boot.testcontainers.service.connection.ServiceConnection;
+import org.springframework.context.annotation.Import;
+import com.banking.notification.config.JpaAuditingConfig;
 import org.testcontainers.junit.jupiter.Container;
 import org.testcontainers.junit.jupiter.Testcontainers;
 
+import jakarta.persistence.EntityManager;
 import java.time.LocalDateTime;
 import java.util.Arrays;
 import java.util.HashMap;
@@ -24,10 +28,12 @@ import static org.assertj.core.api.Assertions.assertThat;
 @DataJpaTest
 @Testcontainers
 @AutoConfigureTestDatabase(replace = AutoConfigureTestDatabase.Replace.NONE)
+@Import(JpaAuditingConfig.class)
 @DisplayName("NotificationRepository Database Tests")
 class NotificationRepositoryTest {
 
     @Container
+    @ServiceConnection
     static PostgreSQLContainer<?> postgres = new PostgreSQLContainer<>("postgres:16-alpine")
             .withDatabaseName("notification_test")
             .withUsername("test")
@@ -35,6 +41,9 @@ class NotificationRepositoryTest {
 
     @Autowired
     private NotificationRepository notificationRepository;
+
+    @Autowired
+    private EntityManager entityManager;
 
     private Notification emailNotification;
     private Notification smsNotification;
@@ -62,6 +71,7 @@ class NotificationRepositoryTest {
                 .content("Your transfer is completed")
                 .status(NotificationStatus.PENDING)
                 .priority(NotificationPriority.HIGH)
+                .scheduledAt(LocalDateTime.now().plusDays(30))
                 .build();
 
         inAppNotification = Notification.builder()
@@ -208,6 +218,7 @@ class NotificationRepositoryTest {
                 .userId("USER-RETRY")
                 .channel(NotificationChannel.EMAIL)
                 .recipient("retry@example.com")
+                .content("Retry test content")
                 .status(NotificationStatus.FAILED)
                 .retryCount(1)
                 .maxRetries(3)
@@ -230,6 +241,7 @@ class NotificationRepositoryTest {
                 .userId("USER-MAX")
                 .channel(NotificationChannel.EMAIL)
                 .recipient("max@example.com")
+                .content("Max retry test content")
                 .status(NotificationStatus.FAILED)
                 .retryCount(3)
                 .maxRetries(3)
@@ -251,6 +263,7 @@ class NotificationRepositoryTest {
                 .userId("USER-SCHEDULED")
                 .channel(NotificationChannel.EMAIL)
                 .recipient("scheduled@example.com")
+                .content("Scheduled test content")
                 .status(NotificationStatus.PENDING)
                 .scheduledAt(LocalDateTime.now().minusMinutes(5))
                 .build();
@@ -275,6 +288,7 @@ class NotificationRepositoryTest {
                 .userId("USER-FUTURE")
                 .channel(NotificationChannel.EMAIL)
                 .recipient("future@example.com")
+                .content("Future scheduled test content")
                 .status(NotificationStatus.PENDING)
                 .scheduledAt(LocalDateTime.now().plusHours(1))
                 .build();
@@ -298,6 +312,7 @@ class NotificationRepositoryTest {
                 .userId("USER-UNREAD")
                 .channel(NotificationChannel.IN_APP)
                 .recipient("USER-UNREAD")
+                .content("Unread test content")
                 .status(NotificationStatus.DELIVERED)
                 .readAt(null)
                 .build();
@@ -319,12 +334,14 @@ class NotificationRepositoryTest {
                 .userId("USER-COUNT")
                 .channel(NotificationChannel.IN_APP)
                 .recipient("USER-COUNT")
+                .content("Unread count test content 1")
                 .readAt(null)
                 .build();
         Notification unread2 = Notification.builder()
                 .userId("USER-COUNT")
                 .channel(NotificationChannel.IN_APP)
                 .recipient("USER-COUNT")
+                .content("Unread count test content 2")
                 .readAt(null)
                 .build();
         notificationRepository.saveAll(Arrays.asList(unread1, unread2));
@@ -371,9 +388,18 @@ class NotificationRepositoryTest {
                 .userId("USER-OLD")
                 .channel(NotificationChannel.EMAIL)
                 .recipient("old@example.com")
-                .createdAt(LocalDateTime.now().minusDays(30))
+                .content("Old test content")
                 .build();
         notificationRepository.save(oldNotification);
+        notificationRepository.flush();
+
+        // Use native query to set createdAt to 30 days ago (bypassing @CreatedDate auditing)
+        entityManager.createNativeQuery("UPDATE notifications SET created_at = :createdAt WHERE id = :id")
+                .setParameter("createdAt", LocalDateTime.now().minusDays(30))
+                .setParameter("id", oldNotification.getId())
+                .executeUpdate();
+        entityManager.flush();
+        entityManager.clear();
 
         long beforeCount = notificationRepository.count();
 
@@ -398,6 +424,7 @@ class NotificationRepositoryTest {
                 .userId("USER-PARAMS")
                 .channel(NotificationChannel.EMAIL)
                 .recipient("params@example.com")
+                .content("Parameters test content")
                 .parameters(params)
                 .build();
 

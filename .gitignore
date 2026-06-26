@@ -101,11 +101,6 @@ target/
 .idea/
 *.iml
 .vscode/
-*.ps1
-session_logs/
-SESSION_CONTEXT*.md
-TEST_COVERAGE_ANALYSIS.md
-CLAUDE.md
 
 
 # Keep important files

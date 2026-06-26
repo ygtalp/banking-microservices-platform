@@ -1,0 +1,20 @@
+spring:
+  jpa:
+    hibernate:
+      ddl-auto: update
+    show-sql: false
+  liquibase:
+    enabled: false
+  autoconfigure:
+    exclude:
+      - org.springframework.boot.autoconfigure.kafka.KafkaAutoConfiguration
+
+eureka:
+  client:
+    enabled: false
+
+jwt:
+  secret: test-jwt-secret-key-for-unit-testing-only-do-not-use-in-production-1234567890
+  access-token-expiration: 900000
+  refresh-token-expiration: 604800000
+  issuer: banking-platform-test

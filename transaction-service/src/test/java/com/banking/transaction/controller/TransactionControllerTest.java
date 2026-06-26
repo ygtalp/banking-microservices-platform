@@ -16,12 +16,14 @@ import org.springframework.boot.test.autoconfigure.web.servlet.WebMvcTest;
 import org.springframework.boot.test.mock.mockito.MockBean;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageImpl;
+import org.springframework.data.domain.PageRequest;
 import org.springframework.http.MediaType;
 import org.springframework.test.web.servlet.MockMvc;
 
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
 import java.util.Arrays;
+import java.util.Collections;
 import java.util.List;
 
 import static org.hamcrest.Matchers.hasSize;
@@ -47,6 +49,15 @@ class TransactionControllerTest {
 
     @MockBean
     private TransactionService transactionService;
+
+    @MockBean
+    private com.banking.transaction.security.JwtTokenProvider jwtTokenProvider;
+
+    @MockBean
+    private com.banking.transaction.service.TokenBlacklistService tokenBlacklistService;
+
+    @MockBean
+    private com.banking.transaction.security.JwtAuthenticationEntryPoint jwtAuthenticationEntryPoint;
 
     private TransactionResponse testTransactionResponse;
     private String testAccountNumber;
@@ -116,7 +127,8 @@ class TransactionControllerTest {
                 .size(20)
                 .build();
 
-        Page<TransactionResponse> responsePage = new PageImpl<>(Arrays.asList(testTransactionResponse));
+        Page<TransactionResponse> responsePage = new PageImpl<>(Arrays.asList(testTransactionResponse),
+                PageRequest.of(0, 20), 1);
         when(transactionService.getTransactionHistory(any(TransactionHistoryRequest.class)))
                 .thenReturn(responsePage);
 
@@ -140,7 +152,7 @@ class TransactionControllerTest {
                 .accountNumber(testAccountNumber)
                 .build();
 
-        Page<TransactionResponse> emptyPage = Page.empty();
+        Page<TransactionResponse> emptyPage = new PageImpl<>(Collections.emptyList(), PageRequest.of(0, 20), 0);
         when(transactionService.getTransactionHistory(any(TransactionHistoryRequest.class)))
                 .thenReturn(emptyPage);
 
@@ -163,7 +175,8 @@ class TransactionControllerTest {
                 .transactionType(TransactionType.CREDIT)
                 .build();
 
-        Page<TransactionResponse> responsePage = new PageImpl<>(Arrays.asList(testTransactionResponse));
+        Page<TransactionResponse> responsePage = new PageImpl<>(Arrays.asList(testTransactionResponse),
+                PageRequest.of(0, 20), 1);
         when(transactionService.getTransactionHistory(any(TransactionHistoryRequest.class)))
                 .thenReturn(responsePage);
 
@@ -183,7 +196,8 @@ class TransactionControllerTest {
     @DisplayName("Should get account transactions with default pagination")
     void shouldGetAccountTransactionsWithDefaultPagination() throws Exception {
         // Arrange
-        Page<TransactionResponse> responsePage = new PageImpl<>(Arrays.asList(testTransactionResponse));
+        Page<TransactionResponse> responsePage = new PageImpl<>(Arrays.asList(testTransactionResponse),
+                PageRequest.of(0, 20), 1);
         when(transactionService.getAccountTransactions(testAccountNumber, 0, 20))
                 .thenReturn(responsePage);
 
@@ -199,7 +213,8 @@ class TransactionControllerTest {
     @DisplayName("Should get account transactions with custom pagination")
     void shouldGetAccountTransactionsWithCustomPagination() throws Exception {
         // Arrange
-        Page<TransactionResponse> responsePage = new PageImpl<>(Arrays.asList(testTransactionResponse));
+        Page<TransactionResponse> responsePage = new PageImpl<>(Arrays.asList(testTransactionResponse),
+                PageRequest.of(1, 10), 11);
         when(transactionService.getAccountTransactions(testAccountNumber, 1, 10))
                 .thenReturn(responsePage);
 
@@ -215,7 +230,7 @@ class TransactionControllerTest {
     @DisplayName("Should handle empty account transactions")
     void shouldHandleEmptyAccountTransactions() throws Exception {
         // Arrange
-        Page<TransactionResponse> emptyPage = Page.empty();
+        Page<TransactionResponse> emptyPage = new PageImpl<>(Collections.emptyList(), PageRequest.of(0, 20), 0);
         when(transactionService.getAccountTransactions(testAccountNumber, 0, 20))
                 .thenReturn(emptyPage);
 
@@ -402,7 +417,7 @@ class TransactionControllerTest {
     void shouldHandleSpecialCharactersInAccountNumber() throws Exception {
         // Arrange
         String specialAccountNumber = "ACC-123-456";
-        Page<TransactionResponse> responsePage = Page.empty();
+        Page<TransactionResponse> responsePage = new PageImpl<>(Collections.emptyList(), PageRequest.of(0, 20), 0);
         when(transactionService.getAccountTransactions(specialAccountNumber, 0, 20))
                 .thenReturn(responsePage);
 
@@ -415,7 +430,7 @@ class TransactionControllerTest {
     @DisplayName("Should validate pagination parameters")
     void shouldValidatePaginationParameters() throws Exception {
         // Arrange
-        Page<TransactionResponse> responsePage = Page.empty();
+        Page<TransactionResponse> responsePage = new PageImpl<>(Collections.emptyList(), PageRequest.of(0, 20), 0);
         when(transactionService.getAccountTransactions(testAccountNumber, 0, 20))
                 .thenReturn(responsePage);
 
@@ -424,8 +439,9 @@ class TransactionControllerTest {
                 .andExpect(status().isOk());
 
         // Test with custom values
+        Page<TransactionResponse> responsePage2 = new PageImpl<>(Collections.emptyList(), PageRequest.of(5, 50), 0);
         when(transactionService.getAccountTransactions(testAccountNumber, 5, 50))
-                .thenReturn(responsePage);
+                .thenReturn(responsePage2);
 
         mockMvc.perform(get("/transactions/account/{accountNumber}", testAccountNumber)
                         .param("page", "5")

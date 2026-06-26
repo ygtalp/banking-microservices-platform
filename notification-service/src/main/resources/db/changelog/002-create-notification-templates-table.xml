@@ -56,4 +56,21 @@
         </createIndex>
     </changeSet>
 
+    <!-- Create template_variables table for ElementCollection -->
+    <changeSet id="002-create-template-variables-table" author="notification-service">
+        <createTable tableName="template_variables">
+            <column name="template_id" type="BIGINT">
+                <constraints nullable="false" foreignKeyName="fk_template_variables_template"
+                             references="notification_templates(id)" deleteCascade="true"/>
+            </column>
+            <column name="variable_name" type="VARCHAR(255)">
+                <constraints nullable="false"/>
+            </column>
+        </createTable>
+
+        <createIndex tableName="template_variables" indexName="idx_template_variables_template_id">
+            <column name="template_id"/>
+        </createIndex>
+    </changeSet>
+
 </databaseChangeLog>

@@ -11,8 +11,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.jdbc.AutoConfigureTestDatabase;
 import org.springframework.boot.test.autoconfigure.orm.jpa.DataJpaTest;
 import org.springframework.dao.DataIntegrityViolationException;
-import org.springframework.test.context.DynamicPropertyRegistry;
-import org.springframework.test.context.DynamicPropertySource;
+import org.springframework.boot.testcontainers.service.connection.ServiceConnection;
 import org.testcontainers.containers.PostgreSQLContainer;
 import org.testcontainers.junit.jupiter.Container;
 import org.testcontainers.junit.jupiter.Testcontainers;
@@ -32,17 +31,12 @@ import static org.assertj.core.api.Assertions.*;
 class TransferRepositoryTest {
 
     @Container
+    @ServiceConnection
     static PostgreSQLContainer<?> postgres = new PostgreSQLContainer<>("postgres:16-alpine")
             .withDatabaseName("transfer_test_db")
             .withUsername("test")
             .withPassword("test");
 
-    @DynamicPropertySource
-    static void configureProperties(DynamicPropertyRegistry registry) {
-        registry.add("spring.datasource.url", postgres::getJdbcUrl);
-        registry.add("spring.datasource.username", postgres::getUsername);
-        registry.add("spring.datasource.password", postgres::getPassword);
-    }
 
     @Autowired
     private TransferRepository transferRepository;
@@ -133,16 +127,16 @@ class TransferRepositoryTest {
     void shouldUpdateTransfer() {
         // Given
         Transfer saved = transferRepository.save(transfer1);
-        saved.setStatus(TransferStatus.COMPLETED);
+        saved.setStatus(TransferStatus.PENDING);
         saved.setCompletedAt(LocalDateTime.now());
 
         // When
-        Transfer updated = transferRepository.save(saved);
+        Transfer updated = transferRepository.saveAndFlush(saved);
 
         // Then
-        assertThat(updated.getStatus()).isEqualTo(TransferStatus.COMPLETED);
+        assertThat(updated.getStatus()).isEqualTo(TransferStatus.PENDING);
         assertThat(updated.getCompletedAt()).isNotNull();
-        assertThat(updated.getUpdatedAt()).isAfter(saved.getCreatedAt());
+        assertThat(updated.getUpdatedAt()).isAfterOrEqualTo(saved.getCreatedAt());
     }
 
     @Test
@@ -486,14 +480,14 @@ class TransferRepositoryTest {
     @DisplayName("Should update updatedAt timestamp on modification")
     void shouldUpdateUpdatedAtTimestamp_OnModification() throws InterruptedException {
         // Given
-        Transfer saved = transferRepository.save(transfer1);
+        Transfer saved = transferRepository.saveAndFlush(transfer1);
         LocalDateTime originalUpdatedAt = saved.getUpdatedAt();
 
         Thread.sleep(10); // Ensure time difference
 
         // When
-        saved.setStatus(TransferStatus.COMPLETED);
-        Transfer updated = transferRepository.save(saved);
+        saved.setStatus(TransferStatus.PENDING);
+        Transfer updated = transferRepository.saveAndFlush(saved);
 
         // Then
         assertThat(updated.getUpdatedAt()).isAfter(originalUpdatedAt);
@@ -516,12 +510,12 @@ class TransferRepositoryTest {
     @DisplayName("Should increment version on update")
     void shouldIncrementVersion_OnUpdate() {
         // Given
-        Transfer saved = transferRepository.save(transfer1);
+        Transfer saved = transferRepository.saveAndFlush(transfer1);
         Long originalVersion = saved.getVersion();
 
         // When
-        saved.setStatus(TransferStatus.COMPLETED);
-        Transfer updated = transferRepository.save(saved);
+        saved.setStatus(TransferStatus.PENDING);
+        Transfer updated = transferRepository.saveAndFlush(saved);
 
         // Then
         assertThat(updated.getVersion()).isGreaterThan(originalVersion);

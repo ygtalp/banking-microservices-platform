@@ -47,6 +47,9 @@ public class AmlAlert implements Serializable {
     @Column(name = "customer_id", length = 50)
     private String customerId;
 
+    @Column(name = "customer_name", length = 200)
+    private String customerName;
+
     @Column(name = "transfer_reference", length = 50)
     private String transferReference;
 
@@ -118,6 +121,8 @@ public class AmlAlert implements Serializable {
     public void addReason(String reason) {
         if (this.reasons == null) {
             this.reasons = new ArrayList<>();
+        } else {
+            this.reasons = new ArrayList<>(this.reasons);
         }
         this.reasons.add(reason);
     }

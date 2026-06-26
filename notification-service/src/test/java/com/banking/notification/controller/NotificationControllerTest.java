@@ -1,5 +1,6 @@
 package com.banking.notification.controller;
 
+import com.banking.notification.config.JpaAuditingConfig;
 import com.banking.notification.dto.ApiResponse;
 import com.banking.notification.model.*;
 import com.banking.notification.service.NotificationService;
@@ -10,6 +11,8 @@ import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.WebMvcTest;
 import org.springframework.boot.test.mock.mockito.MockBean;
+import org.springframework.context.annotation.ComponentScan;
+import org.springframework.context.annotation.FilterType;
 import org.springframework.data.domain.PageImpl;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.http.MediaType;
@@ -28,7 +31,13 @@ import static org.springframework.security.test.web.servlet.request.SecurityMock
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
 
-@WebMvcTest(NotificationController.class)
+@WebMvcTest(
+    controllers = NotificationController.class,
+    excludeFilters = @ComponentScan.Filter(
+        type = FilterType.ASSIGNABLE_TYPE,
+        classes = JpaAuditingConfig.class
+    )
+)
 @DisplayName("NotificationController Integration Tests")
 class NotificationControllerTest {
 
@@ -43,6 +52,15 @@ class NotificationControllerTest {
 
     @MockBean
     private com.banking.notification.service.TokenBlacklistService tokenBlacklistService;
+
+    @MockBean
+    private com.banking.notification.security.JwtTokenProvider jwtTokenProvider;
+
+    @MockBean
+    private com.banking.notification.security.JwtAuthenticationEntryPoint jwtAuthenticationEntryPoint;
+
+    @MockBean
+    private com.banking.notification.security.JwtConfig jwtConfig;
 
     private Notification notification;
     private Map<String, String> parameters;
